@@ -20,7 +20,7 @@ services:
       - postgres:/var/lib/postgresql
 
   elasticsearch:
-    image: elasticsearch:9.5.5
+    image: elasticsearch:9.5.7
     environment:
       ES_JAVA_OPTS: "-Xms250m -Xmx750m"
       discovery.type: single-node
@@ -49,7 +49,7 @@ services:
       - rabbitmq:/var/lib/rabbitmq
 
   seaweedfs:
-    image: chrislusf/seaweedfs:4.52
+    image: chrislusf/seaweedfs:4.55
     environment:
       AWS_ACCESS_KEY_ID: seaweedAccessKey
       AWS_SECRET_ACCESS_KEY: seaweedSecretKey
@@ -66,7 +66,7 @@ services:
       - seaweedfs:/data
 
   redis:
-    image: redis:8.10.3-alpine
+    image: redis:8.12.0-alpine
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       start_period: 30s
