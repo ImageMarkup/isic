@@ -28,6 +28,7 @@ import numpy as np
 from osgeo import gdal
 import PIL.Image
 import PIL.ImageOps
+import pyexiv2
 from resonant_utils.files import field_file_to_local_path
 from s3_file_field import S3FileField
 
@@ -69,6 +70,45 @@ Field.register_lookup(Approx)
 
 class InvalidBlobError(Exception):
     pass
+
+
+def assert_no_embedded_metadata(data: bytes) -> None:
+    with pyexiv2.ImageData(data) as image:
+        found = [*image.read_exif(), *image.read_xmp(), *image.read_iptc()]
+        if image.read_comment():
+            found.append("comment")
+        if image.read_icc():
+            found.append("ICC profile")
+
+    if found:
+        raise RuntimeError(f"Generated image kept embedded metadata: {', '.join(found)}")
+
+
+GDAL_STRUCTURAL_DOMAINS = frozenset({"IMAGE_STRUCTURE", "DERIVED_SUBDATASETS"})
+
+
+def assert_no_gdal_metadata(path: str) -> None:
+    found: list[str] = []
+    with gdal.Open(path) as dataset:
+        if (
+            dataset.GetGeoTransform(can_return_null=True)
+            or dataset.GetSpatialRef()
+            or dataset.GetGCPCount()
+        ):
+            found.append("georeferencing")
+        bands = [
+            (f"band {i + 1}", dataset.GetRasterBand(i + 1)) for i in range(dataset.RasterCount)
+        ]
+        found.extend(f"{name} description" for name, band in bands if band.GetDescription())
+        for name, item in [("dataset", dataset), *bands]:
+            found.extend(
+                f"{name} {domain or 'default'} metadata"
+                for domain in item.GetMetadataDomainList() or []
+                if domain not in GDAL_STRUCTURAL_DOMAINS and item.GetMetadata(domain)
+            )
+
+    if found:
+        raise RuntimeError(f"Generated COG kept embedded metadata: {', '.join(found)}")
 
 
 class AccessionMetadata(models.Model):
@@ -653,9 +693,15 @@ class Accession(CreationSortedTimeStampedModel, AccessionMetadata):
         if self.is_color(img):
             img = img.convert("RGB")
 
+        # savers fall back to im.info for metadata that isn't passed explicitly
+        img.info = {}
+
         with tempfile.SpooledTemporaryFile() as stripped_blob_stream:
             output_format = "PNG" if img.format == "PNG" and not self.is_color(img) else "JPEG"
             img.save(stripped_blob_stream, format=output_format)
+
+            stripped_blob_stream.seek(0)
+            assert_no_embedded_metadata(stripped_blob_stream.read())
 
             stripped_blob_stream.seek(0, io.SEEK_END)
             stripped_blob_size = stripped_blob_stream.tell()
@@ -688,7 +734,15 @@ class Accession(CreationSortedTimeStampedModel, AccessionMetadata):
         ):
             gdal.UseExceptions()
 
-            src_ds = gdal.Open(original_blob_path)
+            # COPY_SRC_MDD=NO drops the source's default and IMAGE_STRUCTURE metadata domains,
+            # but the GTiff driver still copies the xml:XMP domain, GeoTIFF georeferencing and
+            # band descriptions, so read without georeferencing and clear the rest on a VRT
+            with gdal.config_option("GDAL_GEOREF_SOURCES", "NONE"):
+                src_ds = gdal.Translate("", gdal.Open(original_blob_path), format="VRT")
+            for item in [src_ds, *(src_ds.GetRasterBand(i + 1) for i in range(src_ds.RasterCount))]:
+                item.SetDescription("")
+                for domain in item.GetMetadataDomainList() or []:
+                    item.SetMetadata(None, domain)
 
             gdal.Translate(
                 cog_temp_file.name,
@@ -713,6 +767,8 @@ class Accession(CreationSortedTimeStampedModel, AccessionMetadata):
 
             # necessary to close the src_ds (https://gis.stackexchange.com/a/80370)
             del src_ds
+
+            assert_no_gdal_metadata(cog_temp_file.name)
 
         blob_size = Path(cog_temp_file.name).stat().st_size
         with Path(cog_temp_file.name).open("rb") as cog_stream:
@@ -824,11 +880,13 @@ class Accession(CreationSortedTimeStampedModel, AccessionMetadata):
 
         # LANCZOS provides the best anti-aliasing
         img.thumbnail((256, 256), resample=PIL.Image.LANCZOS)  # type: ignore[attr-defined]
+        img.info = {}
 
         with io.BytesIO() as thumbnail_stream:
             # 75 quality uses ~55% as much space as 90 quality, with only a very slight drop in
             # perceptible quality
             img.save(thumbnail_stream, format="JPEG", quality=75, optimize=True)
+            assert_no_embedded_metadata(thumbnail_stream.getvalue())
             thumbnail_stream.seek(0)
 
             self.thumbnail_256_size = thumbnail_stream.getbuffer().nbytes

@@ -3,6 +3,7 @@ import pathlib
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.urls.base import reverse
+from osgeo import gdal
 import PIL
 import PIL.ExifTags
 import pyexiv2
@@ -10,7 +11,7 @@ import pytest
 from resonant_utils.files import field_file_to_local_path
 
 from isic.core.models.image import Image
-from isic.ingest.models.accession import Accession, AccessionState
+from isic.ingest.models.accession import Accession, AccessionState, AccessionStatus
 from isic.ingest.models.unstructured_metadata import UnstructuredMetadata
 from isic.ingest.services.accession import (
     create_accession,
@@ -158,6 +159,65 @@ def test_accession_create_image_types(blob_path, blob_name, mock_as_cog, user, c
     with accession.blob.open("rb") as blob:
         # This is exif metadata embedded in RCM_tile_with_exif.png that should be stripped
         assert b"foobar" not in blob.read()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_accession_fails_when_generated_image_keeps_metadata(user, cohort, mocker, faker):
+    leaked_comment = faker.sentence()
+    save = PIL.Image.Image.save
+
+    def save_with_comment(self, fp, format=None, **params):
+        save(self, fp, format, **params, comment=leaked_comment.encode())
+
+    mocker.patch.object(PIL.Image.Image, "save", save_with_comment)
+    name = "ISIC_0000000.jpg"
+    path = data_dir / name
+
+    with path.open("rb") as stream, pytest.raises(RuntimeError) as excinfo:
+        create_accession(
+            creator=user,
+            cohort=cohort,
+            original_blob=InMemoryUploadedFile(stream, None, name, None, path.stat().st_size, None),
+            original_blob_name=name,
+            original_blob_size=path.stat().st_size,
+        )
+
+    assert "comment" in str(excinfo.value)
+    assert leaked_comment not in str(excinfo.value)
+    accession = Accession.objects.get(cohort=cohort)
+    assert accession.status == AccessionStatus.FAILED
+    assert not accession.blob
+
+
+@pytest.mark.django_db(transaction=True)
+def test_accession_fails_when_generated_cog_keeps_metadata(user, cohort, mocker, faker):
+    leaked_description = faker.sentence()
+    translate = gdal.Translate
+
+    def translate_with_band_description(dest_name, src_ds, **kwargs):
+        if dest_name:
+            src_ds.GetRasterBand(1).SetDescription(leaked_description)
+        return translate(dest_name, src_ds, **kwargs)
+
+    mocker.patch.object(gdal, "Translate", translate_with_band_description)
+    mocker.patch("isic.ingest.services.accession.Accession.meets_cog_threshold", return_value=True)
+    name = "RCM_tile_with_exif.png"
+    path = data_dir / name
+
+    with path.open("rb") as stream, pytest.raises(RuntimeError) as excinfo:
+        create_accession(
+            creator=user,
+            cohort=cohort,
+            original_blob=InMemoryUploadedFile(stream, None, name, None, path.stat().st_size, None),
+            original_blob_name=name,
+            original_blob_size=path.stat().st_size,
+        )
+
+    assert "band 1 description" in str(excinfo.value)
+    assert leaked_description not in str(excinfo.value)
+    accession = Accession.objects.get(cohort=cohort)
+    assert accession.status == AccessionStatus.FAILED
+    assert not accession.blob
 
 
 @pytest.mark.django_db
