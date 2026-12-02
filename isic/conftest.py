@@ -269,3 +269,12 @@ register(StudyFactory)
 register(EngagementProfileFactory)
 register(EngagementAccessionFactory)
 register(EmailDomainContributorFactory)
+
+
+def pytest_addoption(parser):
+    parser.addoption(
+        "--metadata-leak-dump",
+        metavar="DIR",
+        help="Write the original, blob, thumbnail and published files of every adversarial "
+        "image in test_accession_strips_metadata into DIR for inspection with exiftool.",
+    )
