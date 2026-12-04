@@ -306,12 +306,4 @@ def regenerate_sponsored_blob_task(image_id: int):
 
 @shared_task(soft_time_limit=300, time_limit=360)
 def run_health_checks_task():
-    results = run_all_health_checks()
-
-    for check in results:
-        if not check.passed:
-            logger.warning(
-                "Health check failed: %s - %s",
-                check.name,
-                check.message,
-            )
+    run_all_health_checks()
