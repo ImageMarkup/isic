@@ -250,6 +250,10 @@ def generate_archive_snapshot_task() -> None:
     snapshot_filename, metadata_filename = snapshot_images(qs=Image.objects.public())
 
     try:
+        logger.info(
+            "snapshot: uploading %.2f GB zip to storage",
+            Path(snapshot_filename).stat().st_size / 1e9,
+        )
         with Path(snapshot_filename).open("rb") as snapshot_file:
             storages["sponsored"].save("snapshots/ISIC_images.zip", snapshot_file)
     finally:
