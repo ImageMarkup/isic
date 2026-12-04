@@ -45,8 +45,8 @@
               Download a complete, recent snapshot of all ISIC data through the <a href="https://registry.opendata.aws/isic-archive/" target="_blank" class="text-blue-400 hover:text-blue-300 underline">AWS Open Data Program</a>. This is significantly faster and includes all publicly available images and metadata.
             </p>
             <div>
-              <a href="https://isic-archive.s3.us-east-1.amazonaws.com/snapshots/ISIC_images.zip" class="inline-block bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-md text-sm font-medium transition-colors">
-                Download Data Snapshot (61GB)
+              <a id="snapshot-download" href="https://isic-archive.s3.us-east-1.amazonaws.com/snapshots/ISIC_images.zip" class="inline-block bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-md text-sm font-medium transition-colors">
+                Download Data Snapshot<span id="snapshot-size"></span>
               </a>
             </div>
           </div>
@@ -72,6 +72,34 @@
 
     <div id="swagger-ui"></div>
 
+    <script>
+      // mirrors django's filesizeformat
+      const filesizeformat = (bytes) => {
+        if (bytes < 1024) {
+          return `${bytes}\u00a0${bytes === 1 ? "byte" : "bytes"}`;
+        }
+        let value = bytes;
+        let unit;
+        for (unit of ["KB", "MB", "GB", "TB", "PB"]) {
+          value /= 1024;
+          if (value < 1024) {
+            break;
+          }
+        }
+        return `${value.toFixed(1)}\u00a0${unit}`;
+      };
+
+      (async () => {
+        const link = document.getElementById("snapshot-download");
+        try {
+          const response = await fetch(link.href, { method: "HEAD" });
+          const bytes = Number(response.headers.get("Content-Length"));
+          if (response.ok && bytes > 0) {
+            document.getElementById("snapshot-size").textContent = ` (${filesizeformat(bytes)})`;
+          }
+        } catch {}
+      })();
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.33.0/swagger-ui-bundle.js" integrity="sha384-YDALVcy8kj8yltLBVi1vBiBAUqdxvus673gM8XKwiy6aDUJFXivF/KCufekjYbVf" crossorigin="anonymous"></script>
     <script>
       SwaggerUIBundle({
