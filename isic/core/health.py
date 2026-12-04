@@ -300,6 +300,6 @@ def run_all_health_checks() -> list[HealthCheckResult]:
         results.append(result)
 
         if not result.passed:
-            logger.warning("Health check failed: %s - %s", check_name, result.message)
+            logger.error("Health check failed: %s - %s", check_name, result.message)
 
     return results
