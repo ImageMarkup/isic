@@ -1169,17 +1169,18 @@ wheels = [
 
 [[package]]
 name = "django-oauth-toolkit"
-version = "1.7.1"
+version = "3.4.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
     { name = "jwcrypto" },
     { name = "oauthlib" },
     { name = "requests" },
+    { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/84/11/7841f88b6e200e49533307425271c356399319b35738aedb3fcb487afc3b/django-oauth-toolkit-1.7.1.tar.gz", hash = "sha256:37b690fa53f340c7391bdbc0fdbb32fd9ef8a7c012e72ee8754c331a2d7b4adb", size = 46685, upload-time = "2022-03-19T22:35:09.076Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ea/80/4e142c6261380da27f10f58cf1ffd7d4d7fe3f21e6962315a9f883b15877/django_oauth_toolkit-3.4.2.tar.gz", hash = "sha256:045682946a954d95ac16f6bf9db8830cb4310d0dc70b808493aa7c9e2f496a37", size = 262289, upload-time = "2026-12-03T14:50:32.48Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1b/1a/3a8332b8c507ae41491f6b049ff4521225eabca83032d2e67372d63d973b/django_oauth_toolkit-1.7.1-py3-none-any.whl", hash = "sha256:756e44421d0993f27705736b6c33a3d89018393859a31ac926296950f76e4433", size = 63199, upload-time = "2022-03-19T22:35:36.988Z" },
+    { url = "https://files.pythonhosted.org/packages/9b/da/86671d0833781039dc66e709fb57d15a91f4411da977bb4e7b5826fd61d1/django_oauth_toolkit-3.4.2-py3-none-any.whl", hash = "sha256:d0106f46e3c49b25a06048483eb1690665b1b728f0909181693af3fbfdb6e83f", size = 166573, upload-time = "2026-12-03T14:50:31.379Z" },
 ]
 
 [[package]]
@@ -2010,7 +2011,7 @@ requires-dist = [
     { name = "django-json-widget", specifier = "==2.2.0" },
     { name = "django-markdownify", specifier = "==0.9.7" },
     { name = "django-minio-storage", marker = "extra == 'development'", specifier = "==0.6.0" },
-    { name = "django-oauth-toolkit", specifier = "==1.7.1" },
+    { name = "django-oauth-toolkit", specifier = "==3.4.2" },
     { name = "django-recaptcha", specifier = "==4.1.0" },
     { name = "django-redis", specifier = "==7.0.0" },
     { name = "django-resonant-settings", extras = ["allauth", "celery"], specifier = "==0.53.1" },

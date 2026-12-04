@@ -211,6 +211,9 @@ def client_credentials_app_factory(user_factory, faker):
             user=user_factory(is_staff=True),
             client_type=IsicOAuthApplication.CLIENT_CONFIDENTIAL,
             authorization_grant_type=IsicOAuthApplication.GRANT_CLIENT_CREDENTIALS,
+            # oauth-toolkit hashes client_secret on save, which would leave the attribute holding
+            # the hash. the tests send the secret in token requests, so store it as is.
+            hash_client_secret=False,
         )
 
     return f

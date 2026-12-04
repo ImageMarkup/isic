@@ -25,6 +25,7 @@ dump:
       - "django_session"
       - "oauth2_provider_accesstoken"
       - "oauth2_provider_refreshtoken"
+      - "oauth2_provider_devicegrant"
       - "socialaccount_socialtoken"
       - "socialaccount_socialaccount"
       # The tables below dominate the dump size and download time. Nothing

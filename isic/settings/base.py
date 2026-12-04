@@ -249,6 +249,9 @@ OAUTH2_PROVIDER.update(
             "image:write": "Write access to images",
         },
         "DEFAULT_SCOPES": ["identity"],
+        # fills the device flow's verification URI in from the request, so no settings module
+        # has to carry a full URL for it
+        "OAUTH2_BACKEND_CLASS": "isic.auth.OAuthLibCore",
     }
 )
 OAUTH2_PROVIDER_APPLICATION_MODEL = "core.IsicOAuthApplication"
