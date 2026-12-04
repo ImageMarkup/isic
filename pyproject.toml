@@ -43,6 +43,8 @@ dependencies = [
   "psycopg[binary]==3.3.9",
   "pycountry==26.2.16",
   "pydantic==2.14.4",
+  # Pillow can only write XMP on save (re-encodes pixels) and can't write IPTC-IIM at all;
+  # exiv2 injects both into an existing JPEG losslessly.
   "pyexiv2==2.16.1",
   "pyparsing==3.3.2",
   "python-magic==0.4.27",
