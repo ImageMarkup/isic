@@ -4,16 +4,16 @@ requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.15' and sys_platform == 'win32'",
     "python_full_version >= '3.15' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.15' and ((platform_machine != 'arm64' and sys_platform == 'darwin') or (sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'))",
+    "(python_full_version >= '3.15' and platform_machine != 'arm64' and sys_platform == 'darwin') or (python_full_version >= '3.15' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32')",
     "python_full_version >= '3.15' and platform_machine == 'arm64' and sys_platform == 'darwin'",
     "python_full_version == '3.14.*' and platform_machine == 'arm64' and sys_platform == 'darwin'",
     "python_full_version == '3.14.*' and sys_platform == 'win32'",
     "python_full_version == '3.14.*' and sys_platform == 'emscripten'",
-    "python_full_version == '3.14.*' and ((platform_machine != 'arm64' and sys_platform == 'darwin') or (sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'))",
+    "(python_full_version == '3.14.*' and platform_machine != 'arm64' and sys_platform == 'darwin') or (python_full_version == '3.14.*' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32')",
     "python_full_version < '3.14' and platform_machine == 'arm64' and sys_platform == 'darwin'",
     "python_full_version < '3.14' and sys_platform == 'win32'",
     "python_full_version < '3.14' and sys_platform == 'emscripten'",
-    "python_full_version < '3.14' and ((platform_machine != 'arm64' and sys_platform == 'darwin') or (sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'))",
+    "(python_full_version < '3.14' and platform_machine != 'arm64' and sys_platform == 'darwin') or (python_full_version < '3.14' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32')",
 ]
 
 [[package]]
@@ -1472,53 +1472,29 @@ wheels = [
 
 [[package]]
 name = "gdal"
-version = "3.11.0"
+version = "3.13.3.2"
 source = { registry = "https://girder.github.io/large_image_wheels/" }
-resolution-markers = [
-    "python_full_version >= '3.15' and sys_platform == 'win32'",
-    "python_full_version >= '3.15' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.15' and ((platform_machine != 'arm64' and sys_platform == 'darwin') or (sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'))",
-    "python_full_version == '3.14.*' and sys_platform == 'win32'",
-    "python_full_version == '3.14.*' and sys_platform == 'emscripten'",
-    "python_full_version == '3.14.*' and ((platform_machine != 'arm64' and sys_platform == 'darwin') or (sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'))",
-    "python_full_version < '3.14' and sys_platform == 'win32'",
-    "python_full_version < '3.14' and sys_platform == 'emscripten'",
-    "python_full_version < '3.14' and ((platform_machine != 'arm64' and sys_platform == 'darwin') or (sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'))",
-]
 wheels = [
-    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.11.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:160cd084cfd927d0ede5732994cadebd0369b47d2eea25a0b421185a50d7408f" },
-    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.11.0-cp313-cp313-manylinux_2_28_aarch64.whl", hash = "sha256:3ccff2ec22c4dbd1e0275e8b4c191cbfb3e8c772c62de46fb6874749e3b67113" },
-]
-
-[[package]]
-name = "gdal"
-version = "3.11.0"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.15' and platform_machine == 'arm64' and sys_platform == 'darwin'",
-]
-sdist = { url = "https://files.pythonhosted.org/packages/3d/45/8aec2bd5493067525a73a85847aab45cfed8d58be120ffcb8b11e9672339/gdal-3.11.0.tar.gz", hash = "sha256:ac59ccfe291d3ce4f6a9a3eed17da3777bc3bae970ce27217d4fa85db98650f8", size = 877693, upload-time = "2025-05-09T16:08:01.52Z" }
-
-[[package]]
-name = "gdal"
-version = "3.13.2"
-source = { url = "https://data.kitware.com/api/v1/file/6a6b89371866d4fa1981b9e1/download/GDAL-3.13.2-cp313-cp313-macosx_15_0_arm64.whl" }
-resolution-markers = [
-    "python_full_version < '3.14' and platform_machine == 'arm64' and sys_platform == 'darwin'",
-]
-wheels = [
-    { url = "https://data.kitware.com/api/v1/file/6a6b89371866d4fa1981b9e1/download/GDAL-3.13.2-cp313-cp313-macosx_15_0_arm64.whl", hash = "sha256:da0cfb39136eeed88af6a20b33303575f56a86a96ea8c6cc0cdab44dce5698c4" },
-]
-
-[[package]]
-name = "gdal"
-version = "3.13.2"
-source = { url = "https://data.kitware.com/api/v1/file/6a6b893d1866d4fa1981b9e4/download/GDAL-3.13.2-cp314-cp314-macosx_15_0_arm64.whl" }
-resolution-markers = [
-    "python_full_version == '3.14.*' and platform_machine == 'arm64' and sys_platform == 'darwin'",
-]
-wheels = [
-    { url = "https://data.kitware.com/api/v1/file/6a6b893d1866d4fa1981b9e4/download/GDAL-3.13.2-cp314-cp314-macosx_15_0_arm64.whl", hash = "sha256:f443cc51d50ca1c295d6a2fb6f2f369a6c96d082b9724b02421489f04a4f4024" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:820860999df8bf919cb20c8ecf8b5a73ef210f2ab6e4bf151c14702e139f6d7c" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp313-cp313-manylinux_2_28_aarch64.whl", hash = "sha256:5e11fd759cbd85620d885af0a380e6a8233c320652ffb480aeb122c795728956" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp313-cp313-manylinux_2_28_x86_64.whl", hash = "sha256:65b66680f3831b7c2cf871512babf22d1b04e27ac13542f16801ebc8f9302e99" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp313-cp313-win_amd64.whl", hash = "sha256:6435e7eb50b6be91a8ad2afabae917c18db35b5dfed165858d52c2df65f883fa" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:1f2c262ea5c7755eeff53a79b514932360e8b835cbb665593288e51870e6aac1" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:e84231ccd21a15afc28170b96d086fa4c1df8e273049aa5eba3fd8f82d41101a" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:9e3ec10a192b183965406221111bd1457b312c38e3862624b7297090e631f8d4" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp314-cp314-win_amd64.whl", hash = "sha256:2aedc529aa904788bccb33f5c534cce0f8e91052bccc187472f21c3da6e65018" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:c920aa5d8d68318a0d8041f8e8619059716f95f4efc99fd2ea70512c89fa528b" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp314-cp314t-manylinux_2_28_aarch64.whl", hash = "sha256:571a43b8f213828d1fa8e289d71fd4f1679f0ce5230ee65b70b1347e3ead1e65" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:15b564fe066adc9f68e6df5a02f16534b298e9c7775fcc9f1b8596b7c0986db3" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp314-cp314t-win_amd64.whl", hash = "sha256:86d234db2c1a33f725e7e4fc120afc38f9a8b90ecb3a219a0257c23cc105c4e4" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:e57e9199b4745089a3f1f27ad663797eaeaef3a64b2a6cb416e65fc42a152013" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp315-cp315-manylinux_2_28_aarch64.whl", hash = "sha256:e747a306cd327833bec0910b4083be2f3ff03473bb6ed5b1d203b1a8f7120dc7" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp315-cp315-manylinux_2_28_x86_64.whl", hash = "sha256:b6b775fdeaf5334dd97c17ef914254313b31883366e819b602860ee38e50f175" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp315-cp315-win_amd64.whl", hash = "sha256:db05c3ebfb3313b8878429146fab62d6c6c9b43f090f4c34ef80c0fd99b98e08" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:13ddfb99efd532568f52a4a7b8302af52fe3057dae868e68993177f552ea5914" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp315-cp315t-manylinux_2_28_aarch64.whl", hash = "sha256:c261dec0c0fea26ea364cc6ca2c9ece6dfd11eb3392c82e590fe11a8f862225d" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp315-cp315t-manylinux_2_28_x86_64.whl", hash = "sha256:757480adb5ad80b013dabc918b2bb2b571be12c0bf7e66bef7291c1b7190361f" },
+    { url = "https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.13.3.2-cp315-cp315t-win_amd64.whl", hash = "sha256:68d9a2d6ee4072f2865a30dc7f1321e2902f0c43ace338e91a481d9113206730" },
 ]
 
 [[package]]
@@ -1936,10 +1912,7 @@ dependencies = [
     { name = "django-widget-tweaks" },
     { name = "djangorestframework" },
     { name = "elasticsearch" },
-    { name = "gdal", version = "3.11.0", source = { registry = "https://girder.github.io/large_image_wheels/" }, marker = "platform_machine != 'arm64' or sys_platform != 'darwin'" },
-    { name = "gdal", version = "3.11.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.15' and platform_machine == 'arm64' and sys_platform == 'darwin'" },
-    { name = "gdal", version = "3.13.2", source = { url = "https://data.kitware.com/api/v1/file/6a6b89371866d4fa1981b9e1/download/GDAL-3.13.2-cp313-cp313-macosx_15_0_arm64.whl" }, marker = "python_full_version < '3.14' and platform_machine == 'arm64' and sys_platform == 'darwin'" },
-    { name = "gdal", version = "3.13.2", source = { url = "https://data.kitware.com/api/v1/file/6a6b893d1866d4fa1981b9e4/download/GDAL-3.13.2-cp314-cp314-macosx_15_0_arm64.whl" }, marker = "python_full_version == '3.14.*' and platform_machine == 'arm64' and sys_platform == 'darwin'" },
+    { name = "gdal" },
     { name = "google-analytics-data" },
     { name = "gunicorn" },
     { name = "isic-metadata" },
@@ -2051,10 +2024,7 @@ requires-dist = [
     { name = "django-widget-tweaks", specifier = "==1.6.0" },
     { name = "djangorestframework", specifier = "==3.18.3" },
     { name = "elasticsearch", specifier = "==9.5.1" },
-    { name = "gdal", marker = "platform_machine != 'arm64' or sys_platform != 'darwin'", specifier = "==3.11.0", index = "https://girder.github.io/large_image_wheels/" },
-    { name = "gdal", marker = "(python_full_version < '3.13' or python_full_version >= '3.15') and platform_machine == 'arm64' and sys_platform == 'darwin'", specifier = "==3.11.0" },
-    { name = "gdal", marker = "python_full_version == '3.13.*' and platform_machine == 'arm64' and sys_platform == 'darwin'", url = "https://data.kitware.com/api/v1/file/6a6b89371866d4fa1981b9e1/download/GDAL-3.13.2-cp313-cp313-macosx_15_0_arm64.whl" },
-    { name = "gdal", marker = "python_full_version == '3.14.*' and platform_machine == 'arm64' and sys_platform == 'darwin'", url = "https://data.kitware.com/api/v1/file/6a6b893d1866d4fa1981b9e4/download/GDAL-3.13.2-cp314-cp314-macosx_15_0_arm64.whl" },
+    { name = "gdal", specifier = "==3.13.3.2", index = "https://girder.github.io/large_image_wheels/" },
     { name = "google-analytics-data", specifier = "==0.23.3" },
     { name = "gunicorn", specifier = "==26.2.0" },
     { name = "ipython", marker = "extra == 'development'", specifier = "==9.19.1" },
@@ -4732,14 +4702,14 @@ source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.15' and sys_platform == 'win32'",
     "python_full_version >= '3.15' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.15' and ((platform_machine != 'arm64' and sys_platform == 'darwin') or (sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'))",
+    "(python_full_version >= '3.15' and platform_machine != 'arm64' and sys_platform == 'darwin') or (python_full_version >= '3.15' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32')",
     "python_full_version >= '3.15' and platform_machine == 'arm64' and sys_platform == 'darwin'",
     "python_full_version == '3.14.*' and sys_platform == 'win32'",
     "python_full_version == '3.14.*' and sys_platform == 'emscripten'",
-    "python_full_version == '3.14.*' and ((platform_machine != 'arm64' and sys_platform == 'darwin') or (sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'))",
+    "(python_full_version == '3.14.*' and platform_machine != 'arm64' and sys_platform == 'darwin') or (python_full_version == '3.14.*' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32')",
     "python_full_version < '3.14' and sys_platform == 'win32'",
     "python_full_version < '3.14' and sys_platform == 'emscripten'",
-    "python_full_version < '3.14' and ((platform_machine != 'arm64' and sys_platform == 'darwin') or (sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'))",
+    "(python_full_version < '3.14' and platform_machine != 'arm64' and sys_platform == 'darwin') or (python_full_version < '3.14' and sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32')",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/03/1b/f397f821b48156ee94c5ca7ad82dc5cdb73cbcbc4377b9c1b21556f3ce8c/zipfile-deflate64-0.2.0.tar.gz", hash = "sha256:875a3299de102edf1c17f8cafcc528b1ca80b62dc4814b9cb56867ec59fbfd18", size = 62896, upload-time = "2022-01-05T09:24:39.575Z" }
 
