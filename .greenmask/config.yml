@@ -17,7 +17,7 @@ validate:
     - "0a31134d140a59257fe091d81bd24104"  # auth_user.username
     - "ffb75cf087526d0cd955cde3728891d3"  # account_emailaddress.email
     - "7249cb7657a52990e66239a322436fec"  # core_collection.name
-    - "54012c1be013616c1e2a8390ca0ae40a"  # core_isicoauthapplication.client_id
+    - "20485405df7c9536b8b1520867f8a478"  # oauth2_provider_application.client_id
     - "66feed7bc1165d4b3fae360cf71de7ae"  # ingest_accession.original_blob_name
     - "75fae161df5718319c5ca32ea96f0ab5"  # ingest_rcmcase.private_rcm_case_id
     - "78a9aa3bf731d2d2bc3b38be48ff0ace"  # ingest_patient.private_patient_id
@@ -343,7 +343,7 @@ dump:
     # App names aren't sensitive, so keep them as-is; only the credentials need
     # rotating so the dump can't be used to authenticate against real clients.
     - schema: "public"
-      name: "core_isicoauthapplication"
+      name: "oauth2_provider_application"
       transformers:
         - name: "RandomString"
           params: { column: "client_id", min_length: 40, max_length: 40 }

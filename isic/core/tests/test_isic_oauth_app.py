@@ -10,7 +10,6 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from isic import auth
-from isic.core.models.base import IsicOAuthApplication
 
 
 @pytest.fixture
@@ -44,12 +43,12 @@ def oauth_token_factory(oauth_app):
     [
         ("http://foo.com", "http://foo.com", True),
         ("http://bar.com", "http://foo.com", False),
-        ("http://bar.com", "http://foo.com ^http://bar.com$", True),
-        ("http://bar5.com", "http://foo.com ^http://bar[0-9]\\.com$", True),
+        ("http://abc123.bar.com", "http://foo.com http://*.bar.com", True),
+        ("http://bar.com", "http://foo.com http://*.bar.com", False),
     ],
 )
 def test_redirect_uri_allowed(user, uri, allowed_uris, allowed):
-    app = IsicOAuthApplication.objects.create(
+    app = get_application_model().objects.create(
         name="Test Application",
         redirect_uris=allowed_uris,
         user=user,
@@ -206,11 +205,11 @@ def client_credentials_app_factory(user_factory, faker):
     def f():
         # the registrant is staff to prove the client doesn't inherit their access; registering
         # an application says nothing about what its tokens may do.
-        return IsicOAuthApplication.objects.create(
+        return get_application_model().objects.create(
             name=faker.company(),
             user=user_factory(is_staff=True),
-            client_type=IsicOAuthApplication.CLIENT_CONFIDENTIAL,
-            authorization_grant_type=IsicOAuthApplication.GRANT_CLIENT_CREDENTIALS,
+            client_type=get_application_model().CLIENT_CONFIDENTIAL,
+            authorization_grant_type=get_application_model().GRANT_CLIENT_CREDENTIALS,
             # oauth-toolkit hashes client_secret on save, which would leave the attribute holding
             # the hash. the tests send the secret in token requests, so store it as is.
             hash_client_secret=False,
