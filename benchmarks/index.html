@@ -8,7 +8,8 @@
   <script src="data.js"></script>
   <style>
     body { font-family: system-ui, sans-serif; margin: 1rem; }
-    nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; }
+    nav, nav .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; }
+    nav .links { flex-basis: 100%; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #ddd; }
     .charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(32rem, 100%), 1fr)); gap: 2rem; }
     .charts > div { position: relative; display: flex; flex-direction: column; height: 24rem; padding: 0.75rem; border-radius: 0.5rem; --bg: #fff; }
     .charts h3 { margin: 0 3rem 0.5rem; font: bold 12px system-ui, sans-serif; color: #666; text-align: center; }
@@ -31,11 +32,25 @@
     .charts td.better { background: #dcf5e6; }
     .charts > div[hidden] { display: none; }
     .memory { background: #f3eefc; --bg: #f3eefc; }
+    .charts > .moved { outline: 2px solid var(--moved); }
+    .charts h3 .badge { margin-left: 0.5rem; padding: 0 0.35rem; border-radius: 0.5rem; background: var(--moved); color: #fff; }
+    .worse { --moved: #c62828; }
+    .better { --moved: #2e7d32; }
+    #latest { max-width: 48rem; margin: 0 0 1.5rem; padding: 0.75rem 1rem; border-left: 4px solid #999; border-radius: 0.25rem; background: #f6f6f6; font-size: 0.875rem; }
+    #latest.worse { border-color: #c62828; }
+    #latest.better { border-color: #2e7d32; }
+    #latest h2 { margin: 0 0 0.25rem; font-size: 1rem; }
+    #latest p { margin: 0.25rem 0; }
+    #latest ul { margin: 0.5rem 0 0; padding-left: 1.25rem; }
+    #latest li::marker { color: var(--moved); }
+    #latest li b { color: var(--moved); font-weight: normal; }
+    #latest small { margin-left: 0.35rem; color: #999; }
     nav input[type="range"] { display: block; width: 6rem; margin: 0; }
     @media (min-width: 48rem) {
       body { margin: 2rem 2rem 2rem 10rem; }
-      nav { position: fixed; top: 2rem; left: 2rem; flex-direction: column; }
-      nav label + a { margin-top: 0.75rem; }
+      nav { position: fixed; top: 2rem; left: 2rem; }
+      nav, nav .links { flex-direction: column; }
+      nav .links { margin-top: 0.75rem; padding-top: 0.75rem; }
       .charts > div { height: 18rem; }
     }
   </style>
@@ -46,14 +61,18 @@
     <label><input type="checkbox" checked> Timing</label>
     <label title="Hide timing charts whose latest value is below this"><input type="range" min="0" value="0"> <output>all</output></label>
     <label><input type="checkbox" checked> Memory</label>
+    <label title="Only charts the latest commit moved"><input type="checkbox"> Moved only</label>
+    <div class="links"></div>
   </nav>
   <script>
     const { repoUrl, lastUpdate, entries } = window.BENCHMARK_DATA;
     const runs = entries.Benchmark;
+    const last = runs.length - 1;
     document.body.insertAdjacentHTML(
       "beforeend",
       `<p><a href="${repoUrl}">${repoUrl}</a> &middot; Last updated ${new Date(lastUpdate).toLocaleString()}</p>`,
     );
+    const info = document.body.lastElementChild;
     // Colorblind-safe in this order. Charts with more lines reuse them dashed.
     const colors = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"];
     const number = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 3 });
@@ -63,7 +82,16 @@
     const THRESHOLD = 1.5;
     // Changes smaller than this are within the noise between runs.
     const NOISE = 1.05;
+    // The latest commit "moved" a benchmark when it changed by more than this over the run before.
+    // Consecutive runs rarely differ by more than 6% unless the code changed.
+    const MOVED = 1.2;
+    // Timings under this are timer jitter, so they never count as moved.
+    const FLOOR_MS = 0.001;
+    // A benchmark that moved in this many of the runs before the latest is flagged as noisy.
+    const NOISY_RUNS = 2;
+    const NOISY_WINDOW = 10;
     const tooltipColors = { worse: "#ff8a80", better: "#69f0ae", "": "#fff" };
+    const bandColors = { worse: "rgba(198, 40, 40, 0.12)", better: "rgba(46, 125, 50, 0.12)" };
 
     // GitHub merge commits put the PR title on the third line.
     function commitSubject(message) {
@@ -98,6 +126,20 @@
         return "better";
       }
       return "";
+    }
+
+    // How the latest run moved a benchmark, or undefined when it didn't.
+    function movement(name, unit) {
+      const r = ratio(last, name);
+      const v = verdict(r, MOVED);
+      if (!v || (unit === "ms" && Math.max(byName[last - 1][name], byName[last][name]) < FLOOR_MS)) {
+        return undefined;
+      }
+      let noisyRuns = 0;
+      for (let i = Math.max(1, last - NOISY_WINDOW); i < last; i++) {
+        noisyRuns += verdict(ratio(i, name), MOVED) ? 1 : 0;
+      }
+      return { ratio: r, verdict: v, previous: byName[last - 1][name], latest: byName[last][name], noisyRuns };
     }
 
     function escape(text) {
@@ -148,8 +190,25 @@
       }
     }
 
+    // Shades the latest run on charts it moved, so the eye lands on the point that changed.
+    const latestBand = {
+      id: "latestBand",
+      beforeDatasetsDraw(chart, args, { verdict }) {
+        if (!verdict) {
+          return;
+        }
+        const { ctx, chartArea, scales: { x } } = chart;
+        const width = last > 0 ? x.getPixelForValue(last) - x.getPixelForValue(last - 1) : 16;
+        ctx.save();
+        ctx.fillStyle = bandColors[verdict];
+        ctx.fillRect(x.getPixelForValue(last) - width / 2, chartArea.top, width, chartArea.bottom - chartArea.top);
+        ctx.restore();
+      },
+    };
+
+    const moved = [];
     for (const module of Object.keys(groups).sort()) {
-      document.querySelector("nav").insertAdjacentHTML("beforeend", `<a href="#${module}">${module}</a>`);
+      document.querySelector("nav .links").insertAdjacentHTML("beforeend", `<a href="#${module}">${module}</a>`);
       document.body.insertAdjacentHTML(
         "beforeend",
         `<section><h2 id="${module}">${module}</h2><div class="charts"></div></section>`,
@@ -160,18 +219,32 @@
       );
       for (const [title, { unit, lines }] of charts) {
         const cell = grid.appendChild(document.createElement("div"));
+        cell.id = `chart-${module}-${title}`.replace(/\W+/g, "-").replace(/-$/, "");
         cell.className = unit === "MiB" ? "memory" : "time";
         cell.dataset.latest = Math.max(...Object.values(lines).map(({ values }) => values.findLast((v) => v !== null)));
+        const movements = Object.entries(lines).flatMap(([label, { name }]) => {
+          const m = movement(name, unit);
+          return m ? [{ ...m, module, title, label, name, unit, cell }] : [];
+        });
+        moved.push(...movements);
+        // A chart with both faster and slower lines shows the biggest change.
+        const biggest = movements.sort((a, b) => Math.abs(Math.log(b.ratio)) - Math.abs(Math.log(a.ratio)))[0];
+        const badge = biggest ? `<span class="badge">${percent.format(biggest.ratio - 1)}</span>` : "";
+        if (biggest) {
+          cell.classList.add("moved", biggest.verdict);
+        }
         cell.insertAdjacentHTML(
           "beforeend",
-          `<h3>${title}</h3><button type="button">table</button><div class="chart"></div><div class="table">${table(lines, unit)}</div>`,
+          `<h3>${title}${badge}</h3><button type="button">table</button><div class="chart"></div><div class="table">${table(lines, unit)}</div>`,
         );
         cell.querySelector("button").onclick = (event) => {
           event.target.textContent = cell.classList.toggle("as-table") ? "chart" : "table";
         };
+        const movedNames = new Set(movements.map(({ name }) => name));
         const canvas = cell.querySelector(".chart").appendChild(document.createElement("canvas"));
         new Chart(canvas, {
           type: "line",
+          plugins: [latestBand],
           data: {
             labels: runs.map((run) => run.commit.id.slice(0, 7)),
             datasets: Object.entries(lines).map(([label, { name, values }], i) => ({
@@ -181,6 +254,8 @@
               borderColor: colors[i % colors.length],
               backgroundColor: colors[i % colors.length],
               borderDash: i < colors.length ? [] : [6, 4],
+              pointRadius: (context) => (context.dataIndex === last && movedNames.has(name) ? 6 : 3),
+              pointHoverRadius: (context) => (context.dataIndex === last && movedNames.has(name) ? 8 : 4),
             })),
           },
           options: {
@@ -194,6 +269,7 @@
               }
             },
             plugins: {
+              latestBand: { verdict: biggest?.verdict },
               tooltip: {
                 itemSort: (a, b) => b.parsed.y - a.parsed.y,
                 callbacks: {
@@ -223,7 +299,7 @@
     }
 
     const nav = document.querySelector("nav");
-    const [showTime, threshold, showMemory] = nav.querySelectorAll("input");
+    const [showTime, threshold, showMemory, movedOnly] = nav.querySelectorAll("input");
     // 1, 2, 5, 10, 20, ... up to the slowest benchmark, since timings span several orders of magnitude.
     const slowest = Math.max(...[...document.querySelectorAll(".time")].map((cell) => Number(cell.dataset.latest)));
     const thresholds = [0];
@@ -231,15 +307,18 @@
       thresholds.push(...[step, step * 2, step * 5].filter((ms) => ms <= slowest));
     }
     threshold.max = thresholds.length - 1;
+    movedOnly.disabled = !moved.length;
 
     function filter() {
       const minimum = thresholds[threshold.value];
       threshold.disabled = !showTime.checked;
       threshold.nextElementSibling.textContent = minimum ? `≥ ${minimum} ms` : "all";
       for (const cell of document.querySelectorAll(".charts > div")) {
-        cell.hidden = cell.classList.contains("memory")
-          ? !showMemory.checked
-          : !showTime.checked || Number(cell.dataset.latest) < minimum;
+        cell.hidden =
+          (movedOnly.checked && !cell.classList.contains("moved")) ||
+          (cell.classList.contains("memory")
+            ? !showMemory.checked
+            : !showTime.checked || Number(cell.dataset.latest) < minimum);
       }
       for (const section of document.querySelectorAll("section")) {
         section.hidden = !section.querySelector(".charts > div:not([hidden])");
@@ -250,6 +329,66 @@
     }
     nav.oninput = filter;
     filter();
+
+    // What the latest commit did, for a reader who only wants to know whether anything moved.
+    function latestSummary() {
+      const { commit } = runs[last];
+      const heading = `<h2>Latest commit</h2><p><a href="${commit.url}">${escape(commitSubject(commit.message))}</a> &middot; ${commit.id.slice(0, 7)} &middot; ${new Date(commit.timestamp).toLocaleDateString()}</p>`;
+      if (last < 1) {
+        return { verdict: "", html: `${heading}<p>First run, so there is nothing to compare it with.</p>` };
+      }
+      const before = runs[last - 1].commit.id.slice(0, 7);
+      const compared = Object.keys(byName[last]).filter((name) => name in byName[last - 1]);
+      const added = Object.keys(byName[last]).filter((name) => !(name in byName[last - 1]));
+      const removed = Object.keys(byName[last - 1]).filter((name) => !(name in byName[last]));
+      const changes = [];
+      if (added.length) {
+        changes.push(`<span title="${escape(added.join("\n"))}">${added.length} new</span>`);
+      }
+      if (removed.length) {
+        changes.push(`<span title="${escape(removed.join("\n"))}">${removed.length} removed</span>`);
+      }
+      const suffix = changes.length ? ` Benchmarks: ${changes.join(", ")}.` : "";
+      if (!moved.length) {
+        return {
+          verdict: "",
+          html: `${heading}<p>None of the ${compared.length} benchmarks moved more than ${percent.format(MOVED - 1)} from the run before (${before}).${suffix}</p>`,
+        };
+      }
+      const worse = moved.filter((m) => m.verdict === "worse").length;
+      const parts = [];
+      if (worse) {
+        parts.push(`<b class="worse">${worse} slower or bigger</b>`);
+      }
+      if (moved.length - worse) {
+        parts.push(`<b class="better">${moved.length - worse} faster or smaller</b>`);
+      }
+      const items = moved
+        .sort((a, b) => Math.abs(Math.log(b.ratio)) - Math.abs(Math.log(a.ratio)))
+        .map((m) => {
+          const noisy = m.noisyRuns >= NOISY_RUNS
+            ? `<small title="Also moved more than ${percent.format(MOVED - 1)} in ${m.noisyRuns} of the ${Math.min(NOISY_WINDOW, last - 1)} runs before">noisy</small>`
+            : "";
+          const label = m.label === m.title ? m.title : `${m.title} · ${m.label}`;
+          return `<li class="${m.verdict}"><a href="#${m.cell.id}">${m.module} · ${escape(label)}</a>: ${number.format(m.previous)} → ${number.format(m.latest)} ${m.unit} <b>${percent.format(m.ratio - 1)}</b>${noisy}</li>`;
+        });
+      return {
+        verdict: worse ? "worse" : "better",
+        html: `${heading}<p>${moved.length} of ${compared.length} benchmarks moved more than ${percent.format(MOVED - 1)} from the run before (${before}): ${parts.join(", ")}.${suffix}</p><ul>${items.join("")}</ul>`,
+      };
+    }
+
+    const summary = latestSummary();
+    info.insertAdjacentHTML("afterend", `<aside id="latest" class="${summary.verdict}">${summary.html}</aside>`);
+    // A moved chart can be hidden by the filters, so a link to it shows it first.
+    document.querySelector("#latest").onclick = (event) => {
+      const cell = event.target.closest("a[href^='#']") && document.getElementById(event.target.hash.slice(1));
+      if (cell?.hidden) {
+        showTime.checked = showMemory.checked = true;
+        threshold.value = 0;
+        filter();
+      }
+    };
   </script>
 </body>
 </html>
