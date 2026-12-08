@@ -1,10 +1,13 @@
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
 import tracemalloc
 
 from django.conf import settings
 from django.contrib.auth.models import User
+from django.core.files.base import ContentFile
+from django.core.files.storage import storages
 from django.db import connection, transaction
 from django.test import Client
 from django.test.utils import setup_databases, teardown_databases
@@ -13,8 +16,20 @@ import pytest
 from benchmarks import dataset
 from benchmarks.dataset import Viewer
 from isic.core.dsl import parse_query
+from isic.core.models import Image
 from isic.core.search import IMAGE_INDEX_MAPPINGS, LESION_INDEX_MAPPINGS, get_elasticsearch_client
 from isic.core.tasks import sync_elasticsearch_indices_task
+
+ARCHIVE_SNAPSHOT = "snapshots/ISIC_images.zip"
+# a run of large blobs among small ones, consecutive in creation order so they share a prefetch
+# batch, which is the shape of the production archive
+LARGE_BLOBS = 8
+LARGE_BLOB_SIZE = 32 * 2**20
+SMALL_BLOB_SIZE = 4 * 2**10
+# every blob costs round trips (an existence check and a put to store, a delete to remove), so
+# the 46k take two minutes to store and one to delete one at a time, and a quarter of that
+# with sixteen in flight
+STORAGE_THREADS = 16
 
 
 def pytest_addoption(parser):
@@ -93,6 +108,41 @@ def search_index(django_db_setup, django_db_blocker):
     # slows whichever benchmarks run first. merged up front, every run searches the same index.
     client.indices.forcemerge(index=list(indices), max_num_segments=1)
     client.indices.refresh(index=list(indices))
+
+
+def _each(fn: Callable[[str], object], names: Iterable[str]) -> None:
+    with ThreadPoolExecutor(STORAGE_THREADS) as executor:
+        for _ in executor.map(fn, names):
+            pass
+
+
+@pytest.fixture(scope="session")
+def sponsored_blobs(django_db_setup, django_db_blocker) -> None:
+    """
+    Store a synthetic blob for every public image in the sponsored storage.
+
+    The dataset only names blobs, so benchmarks that read them depend on this. The generated sizes
+    stay as they are, since the snapshot only logs them.
+    """
+    storage = storages["sponsored"]
+    with django_db_blocker.unblock():
+        names = list(
+            Image.objects.public()
+            .order_by("created")
+            .values_list("accession__sponsored_blob", flat=True)
+        )
+    first_large = len(names) // 2
+    large = set(names[first_large : first_large + LARGE_BLOBS])
+
+    def store(name: str) -> None:
+        size = LARGE_BLOB_SIZE if name in large else SMALL_BLOB_SIZE
+        storage.save(name, ContentFile(b"\0" * size))
+
+    _each(store, names)
+
+    yield
+
+    _each(storage.delete, [*names, ARCHIVE_SNAPSHOT])
 
 
 def _fetch(client: Client, path: str) -> bytes:

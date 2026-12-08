@@ -47,9 +47,21 @@ jobs:
           --health-start-interval 2s
         ports:
           - 9200:9200
+      seaweedfs:
+        image: chrislusf/seaweedfs:4.55
+        env:
+          AWS_ACCESS_KEY_ID: seaweedAccessKey
+          AWS_SECRET_ACCESS_KEY: seaweedSecretKey
+        options: >-
+          --health-cmd "curl --fail --silent http://localhost:8333/healthz"
+          --health-start-period 30s
+          --health-start-interval 2s
+        ports:
+          - 8333:8333
     env:
       DJANGO_DATABASE_URL: postgres://postgres:postgres@localhost:5432/django
       DJANGO_ISIC_ELASTICSEARCH_URL: http://elastic:elastic@localhost:9200
+      DJANGO_MINIO_STORAGE_URL: http://seaweedAccessKey:seaweedSecretKey@localhost:8333/django-storage
       DJANGO_CELERY_BROKER_URL: amqp://localhost:5672/
       DJANGO_CACHE_URL: redis://localhost:6379/0
     steps:
