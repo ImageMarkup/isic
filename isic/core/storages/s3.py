@@ -2,19 +2,23 @@ from datetime import UTC, datetime, timedelta
 from urllib.parse import urlencode
 
 from django.utils.encoding import filepath_to_uri
-from storages.backends.s3 import S3StaticStorage, S3Storage
+from storages.backends.s3 import S3Storage
 from storages.utils import clean_name
 
 from isic.core.storages import PreventRenamingMixin
 
 
-class S3UnsignedUrlMixin:
+class _S3UnsignedUrlMixin:
     def unsigned_url(self, name: str) -> str:
         name = self._normalize_name(clean_name(name))
         return f"https://{self.bucket_name}.s3.{self.region_name}.amazonaws.com/{name}"
 
 
-class CacheableCloudFrontStorage(PreventRenamingMixin, S3Storage, S3UnsignedUrlMixin):
+class _IsicS3Storage(PreventRenamingMixin, _S3UnsignedUrlMixin, S3Storage):
+    pass
+
+
+class CacheableCloudFrontStorage(_IsicS3Storage):
     @staticmethod
     def next_expiration_time(now=None):
         # returns a time > 6 days but <= 7.
@@ -50,5 +54,5 @@ class CacheableCloudFrontStorage(PreventRenamingMixin, S3Storage, S3UnsignedUrlM
         return super().url(name, parameters=parameters, expire=expire, http_method=http_method)
 
 
-class IsicS3StaticStorage(PreventRenamingMixin, S3StaticStorage, S3UnsignedUrlMixin):
-    pass
+class PublicS3Storage(_IsicS3Storage):
+    querystring_auth = False
