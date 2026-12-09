@@ -8,11 +8,11 @@ from google.analytics.data_v1beta.types import DateRange, Metric, RunReportReque
 from isic.core.models.doi import Doi
 from isic.ingest.models import Accession
 from isic.ingest.models.accession_review import AccessionReview
-from isic.stats.tasks import _get_analytics_client
+from isic.stats.tasks import get_analytics_client
 
 
 def _get_google_analytics_sessions(start_date: str, end_date: str) -> int:
-    client = _get_analytics_client()
+    client = get_analytics_client()
     total = 0
     for property_id in settings.ISIC_GOOGLE_ANALYTICS_PROPERTY_IDS:
         request = RunReportRequest(

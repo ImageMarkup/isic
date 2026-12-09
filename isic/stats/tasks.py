@@ -16,7 +16,7 @@ logger = get_task_logger(__name__)
 GOOGLE_ANALYTICS_REPORT_TIMEOUT = 30
 
 
-def _get_analytics_client():
+def get_analytics_client():
     from google.analytics.data_v1beta import BetaAnalyticsDataClient
     from google.oauth2 import service_account
 
@@ -84,7 +84,7 @@ def _country_from_iso_code(iso_code: str) -> dict:
     queue="stats-aggregation",
 )
 def collect_google_analytics_metrics_task():
-    client = _get_analytics_client()
+    client = get_analytics_client()
     num_sessions = 0
     sessions_per_country = []
     sessions_per_iso_code: dict[str, int] = defaultdict(int)

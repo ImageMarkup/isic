@@ -19,7 +19,7 @@ def test_collect_google_analytics_task(mocker, settings):
     # only have one VIEW_ID, otherwise the counts will be multiplied
     settings.ISIC_GOOGLE_ANALYTICS_PROPERTY_IDS = ["just_one"]
 
-    mocker.patch("isic.stats.tasks._get_analytics_client", mocker.MagicMock)
+    mocker.patch("isic.stats.tasks.get_analytics_client", mocker.MagicMock)
     mocker.patch(
         "isic.stats.tasks._get_google_analytics_report",
         return_value=GoogleAnalyticsReportResult(
