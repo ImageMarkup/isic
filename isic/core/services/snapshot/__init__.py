@@ -1,10 +1,12 @@
 from concurrent.futures import ThreadPoolExecutor
 from itertools import batched
 import logging
+import shutil
 import tempfile
 import time
 import zipfile
 
+from django.core.files import File
 from django.db import connection, transaction
 from django.db.models import Count, QuerySet, Sum
 from django.template.loader import render_to_string
@@ -20,9 +22,11 @@ PROGRESS_INTERVAL = 10_000
 PREFETCH_THREADS = 8
 
 
-def _read_blob(image: Image) -> bytes:
-    with image.blob.open("rb") as blob:
-        return blob.read()
+def _open_blob(image: Image) -> File:
+    blob = image.blob.open("rb")
+    # S3File downloads lazily on first access; seek so the download happens in this thread
+    blob.seek(0)
+    return blob
 
 
 def _log_progress(
@@ -64,10 +68,16 @@ def snapshot_images(
 
             with ThreadPoolExecutor(max_workers=PREFETCH_THREADS) as executor:
                 for batch in batched(qs.iterator(), PREFETCH_THREADS, strict=False):
-                    for image, data in zip(batch, executor.map(_read_blob, batch), strict=True):
-                        bundle.writestr(f"images/{image.isic_id}.{image.extension}", data)
+                    for image, blob in zip(batch, executor.map(_open_blob, batch), strict=True):
+                        with (
+                            blob,
+                            bundle.open(
+                                f"images/{image.isic_id}.{image.extension}", "w"
+                            ) as zip_file,
+                        ):
+                            shutil.copyfileobj(blob, zip_file, CHUNK_SIZE)
                         images_done += 1
-                        bytes_done += len(data)
+                        bytes_done += image.accession.blob_size
                         if images_done % PROGRESS_INTERVAL == 0:
                             _log_progress(
                                 images_done=images_done,
