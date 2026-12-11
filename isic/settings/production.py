@@ -38,7 +38,7 @@ STORAGES.update(
             },
         },
         "sponsored": {
-            "BACKEND": "isic.core.storages.s3.IsicS3StaticStorage",
+            "BACKEND": "isic.core.storages.s3.PublicS3Storage",
             "OPTIONS": {
                 "bucket_name": cast("str", env.str("DJANGO_ISIC_SPONSORED_BUCKET_NAME")),
             },
