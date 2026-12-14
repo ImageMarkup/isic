@@ -1,0 +1,33 @@
+{% extends "core/base.html" %}
+{% load oauth_scopes %}
+
+{% block title %}Authorize {{ application.name }} | {% endblock %}
+
+{% block content %}
+  <div class="card bg-base-100 border border-base-300 max-w-xl mx-auto">
+    <div class="card-body gap-4">
+      <h1 class="text-2xl font-bold">Authorize <span class="text-primary">{{ application.name }}</span></h1>
+      <p><strong>{{ application.name }}</strong> is asking for access to your ISIC Archive account with these permissions:</p>
+      <ul class="divide-y divide-base-300 border border-base-300 rounded-box">
+        {% for group in scopes|group_scopes %}
+          <li class="p-4">
+            <div class="font-semibold capitalize">{{ group.resource }}</div>
+            <ul class="mt-2 flex flex-col gap-2">
+              {% for scope in group.scopes %}
+                <li class="flex items-center gap-3">
+                  {% if scope.action %}<span class="badge badge-sm {{ scope.tone }} w-16">{{ scope.action }}</span>{% endif %}
+                  <span>{{ scope.description }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          </li>
+        {% endfor %}
+      </ul>
+      <form method="post" class="card-actions justify-end">
+        {% csrf_token %}
+        <button type="submit" name="action" value="deny" class="btn btn-ghost">Deny</button>
+        <button type="submit" name="action" value="accept" class="btn btn-primary">Allow access</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}
