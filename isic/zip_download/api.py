@@ -17,7 +17,7 @@ from django.http import StreamingHttpResponse
 from django.http.response import Http404, HttpResponse
 from django.shortcuts import render
 from django.urls import path, reverse
-import orjson
+from pydantic_core import to_json
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.exceptions import AuthenticationFailed
@@ -143,21 +143,18 @@ def _write_file_listing(qs: QuerySet[Image], auth: dict) -> Generator[bytes]:
 
         isic_ids = list(qs.values_list("isic_id", flat=True)[:2])
         suggested_filename = f"{isic_ids[0]}.zip" if len(isic_ids) == 1 else "ISIC-images.zip"
-        yield b'{"suggestedFilename": ' + orjson.dumps(suggested_filename) + b', "files": ['
+        yield b'{"suggestedFilename": ' + to_json(suggested_filename) + b', "files": ['
 
-        has_preceding_element = False
+        separator = b""
         # yield entries in batches, since responding with many small chunks incurs per-chunk
         # overhead in the WSGI write path and socket writes.
         for file_batch in batched(
             _zip_file_listing_generator(qs, auth), ZIP_LISTING_BATCH_SIZE, strict=False
         ):
-            chunk: list[bytes] = []
-            for file in file_batch:
-                if has_preceding_element:
-                    chunk.append(b",")
-                has_preceding_element = True
-                chunk.append(orjson.dumps({"url": file["url"], "zipPath": file["zipPath"]}))
-            yield b"".join(chunk)
+            entries = [{"url": file["url"], "zipPath": file["zipPath"]} for file in file_batch]
+            # the batch is encoded as one list, and its brackets are stripped
+            yield separator + to_json(entries)[1:-1]
+            separator = b","
 
     yield b"]}"
 
