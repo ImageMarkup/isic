@@ -23,10 +23,5 @@
       matchPackageNames: ['gdal'],
       enabled: false,
     },
-    {
-      matchPackageNames: ['tailwindcss', '@tailwindcss/postcss'],
-      // 4.3.4 drops daisyUI "join" rules from optimized builds: https://github.com/tailwindlabs/tailwindcss/issues/20668
-      allowedVersions: '<4.3.4',
-    },
   ],
 }
