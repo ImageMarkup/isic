@@ -1,9 +1,27 @@
+from urllib.parse import urlencode
+
 from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
+from django.urls import reverse
+from oauth2_provider import oauth2_backends
 from oauth2_provider.contrib.rest_framework import authentication
 from oauth2_provider.models import get_access_token_model
 from rest_framework.exceptions import NotAuthenticated
 from rest_framework.permissions import SAFE_METHODS, BasePermission
+
+
+class OAuthLibCore(oauth2_backends.OAuthLibCore):
+    def create_device_authorization_response(self, request):
+        headers, body, status = super().create_device_authorization_response(request)
+        # oauthlib only accepts a fixed verification URI when the server is built. Filling it
+        # in from the request spares every settings module a full URL for it.
+        if status == 200:
+            verification_uri = request.build_absolute_uri(reverse("oauth2_provider:device"))
+            body["verification_uri"] = verification_uri
+            body["verification_uri_complete"] = (
+                f"{verification_uri}?{urlencode({'user_code': body['user_code']})}"
+            )
+        return headers, body, status
 
 
 class OAuth2Authentication(authentication.OAuth2Authentication):

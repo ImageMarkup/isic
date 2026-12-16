@@ -4,11 +4,10 @@ from urllib.parse import urlparse
 from django.test.client import Client
 from django.urls import reverse
 from django.utils import timezone
-from oauth2_provider.models import get_access_token_model
+from oauth2_provider.models import get_access_token_model, get_application_model
 import pytest
 
 from isic.core.models import Collection
-from isic.core.models.base import IsicOAuthApplication
 
 
 @pytest.fixture
@@ -25,12 +24,12 @@ def csrf_client(user):
 
 @pytest.fixture
 def csrf_bearer_client(user, user_factory, faker):
-    application = IsicOAuthApplication.objects.create(
+    application = get_application_model().objects.create(
         name=faker.company(),
         redirect_uris="http://localhost",
         user=user_factory(),
-        client_type=IsicOAuthApplication.CLIENT_CONFIDENTIAL,
-        authorization_grant_type=IsicOAuthApplication.GRANT_AUTHORIZATION_CODE,
+        client_type=get_application_model().CLIENT_CONFIDENTIAL,
+        authorization_grant_type=get_application_model().GRANT_AUTHORIZATION_CODE,
     )
     token = get_access_token_model().objects.create(
         user=user,

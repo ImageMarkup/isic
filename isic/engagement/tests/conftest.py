@@ -29,6 +29,9 @@ def oauth_app_factory(user_factory):
             user=user_factory(),
             client_type=application_model.CLIENT_CONFIDENTIAL,
             authorization_grant_type=grant_type or application_model.GRANT_AUTHORIZATION_CODE,
+            # oauth-toolkit hashes client_secret on save, which would leave the attribute holding
+            # the hash. the tests send the secret in token requests, so store it as is.
+            hash_client_secret=False,
         )
 
     return f

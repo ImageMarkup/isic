@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}
+
+{% block title %}Connect a device | {% endblock %}
+
+{% block content %}
+  <div class="card bg-base-100 border border-base-300 max-w-md mx-auto">
+    <form method="post" class="card-body gap-4">
+      {% csrf_token %}
+      <h1 class="text-2xl font-bold">Connect a device</h1>
+      {% if form.user_code.value and not form.is_bound %}
+        {# the code came in the link the device showed, so the user confirms it instead of typing it (RFC 8628 section 3.3.1) #}
+        <p>Is this the code shown on your device?</p>
+        <div class="self-center bg-base-200 rounded-full px-8 py-3 font-mono text-3xl tracking-widest">{{ form.user_code.value|slice:":4" }}<span class="text-base-content/30 mx-1">-</span>{{ form.user_code.value|slice:"4:" }}</div>
+        <input type="hidden" name="{{ form.user_code.html_name }}" value="{{ form.user_code.value }}">
+        <div class="card-actions justify-end">
+          <a href="{% url 'oauth2_provider:device' %}" class="btn btn-ghost">No, enter a different code</a>
+          <button type="submit" class="btn btn-primary">Yes, continue</button>
+        </div>
+      {% else %}
+        <p>Enter the code shown on your device to continue.</p>
+        {% for error in form.user_code.errors %}
+          <div class="alert alert-error">
+            <i class="ri-error-warning-line"></i>
+            <span>{{ error }}</span>
+          </div>
+        {% endfor %}
+        <fieldset class="fieldset">
+          <label class="fieldset-legend" for="{{ form.user_code.html_name }}">Code</label>
+          <input id="{{ form.user_code.html_name }}" name="{{ form.user_code.html_name }}" value="{{ form.user_code.value|default_if_none:'' }}" class="input input-bordered w-full font-mono text-lg tracking-widest" autocomplete="off" spellcheck="false" autofocus required>
+        </fieldset>
+        <button type="submit" class="btn btn-primary self-end">Continue</button>
+      {% endif %}
+    </form>
+  </div>
+{% endblock %}

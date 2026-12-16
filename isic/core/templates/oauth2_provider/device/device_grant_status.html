@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+
+{% block title %}Device {{ object.get_status_display|lower }} | {% endblock %}
+
+{% block content %}
+  <div class="card bg-base-100 border border-base-300 max-w-md mx-auto">
+    <div class="card-body gap-4 items-center text-center">
+      {% if object.status == object.AUTHORIZED %}
+        <i class="ri-checkbox-circle-fill text-6xl text-success"></i>
+        <h1 class="text-2xl font-bold">Device authorized</h1>
+        <p>You can close this tab and return to your device.</p>
+      {% elif object.status == object.DENIED %}
+        <i class="ri-close-circle-fill text-6xl text-error"></i>
+        <h1 class="text-2xl font-bold">Device denied</h1>
+        <p>You can close this tab.</p>
+      {% else %}
+        <h1 class="text-2xl font-bold">Device {{ object.get_status_display|lower }}</h1>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

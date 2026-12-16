@@ -249,9 +249,11 @@ OAUTH2_PROVIDER.update(
             "image:write": "Write access to images",
         },
         "DEFAULT_SCOPES": ["identity"],
+        # fills the device flow's verification URI in from the request, so no settings module
+        # has to carry a full URL for it
+        "OAUTH2_BACKEND_CLASS": "isic.auth.OAuthLibCore",
     }
 )
-OAUTH2_PROVIDER_APPLICATION_MODEL = "core.IsicOAuthApplication"
 
 REST_FRAMEWORK.update(
     {
@@ -267,12 +269,12 @@ REST_FRAMEWORK.update(
     }
 )
 
-# The client_id of the engagement platform's IsicOAuthApplication.
+# The client_id of the engagement platform's OAuth application.
 ISIC_ENGAGEMENT_OAUTH_CLIENT_ID: str | None = env.str(
     "DJANGO_ISIC_ENGAGEMENT_OAUTH_CLIENT_ID", default=None
 )
 
-# The client_id of the engagement platform's service IsicOAuthApplication, which authenticates
+# The client_id of the engagement platform's service OAuth application, which authenticates
 # with the client credentials grant. Its tokens have no user, so endpoints meant for the
 # platform itself, rather than for one of its users, authorize this application instead.
 ISIC_ENGAGEMENT_SERVICE_OAUTH_CLIENT_ID: str | None = env.str(
