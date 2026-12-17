@@ -42,7 +42,9 @@ class ImageQuerySet(models.QuerySet["Image"]):
 _BaseImageManager = models.Manager.from_queryset(ImageQuerySet)
 
 
-class ImageManager(_BaseImageManager):
+# Passing the model explicitly works around a false positive from django-stubs:
+# https://github.com/typeddjango/django-stubs/issues/3951
+class ImageManager(_BaseImageManager["Image"]):
     def with_elasticsearch_properties(self):
         return self.select_related("accession__cohort").annotate(
             coll_pks=ArrayAgg("collections", distinct=True, default=[]),
