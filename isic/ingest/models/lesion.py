@@ -188,7 +188,7 @@ class LesionQuerySet(models.QuerySet["Lesion"]):
         )
 
 
-class LesionManager(models.Manager["Lesion"]):
+class LesionManager(models.Manager["Lesion", LesionQuerySet]):
     def get_queryset(self):
         return LesionQuerySet(self.model, using=self._db)
 
