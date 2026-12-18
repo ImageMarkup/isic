@@ -960,15 +960,15 @@ wheels = [
 
 [[package]]
 name = "django-cookie-consent"
-version = "1.0.0"
+version = "2.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
     { name = "django-appconf" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9a/80/fa34d2240e55097d02285fb63716e6e5c2bad5b42748749fa41986520563/django_cookie_consent-1.0.0.tar.gz", hash = "sha256:f78a6f9a55c2d7e1daa64118181891d313bf363158825f637ab24e3d0856eb14", size = 30039, upload-time = "2026-02-04T20:36:32.999Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b3/6f/3f8f17205e244374da3031409a14192b0962514b673e9ab3910b2d507b33/django_cookie_consent-2.0.1.tar.gz", hash = "sha256:db6553d01a8994f3255b02e782e84821b5fe1337c705b17f5d38156d1419cc93", size = 32999, upload-time = "2026-11-19T09:41:35.065Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/69/fb/53822dc832ac952097574c51de5d7ef716679ad7f9a47c92de93c8771145/django_cookie_consent-1.0.0-py3-none-any.whl", hash = "sha256:964b870ee5a9d6db6c62edb303f65671df91a5281d36cf77187dbdc5f724d971", size = 28597, upload-time = "2026-02-04T20:36:31.839Z" },
+    { url = "https://files.pythonhosted.org/packages/83/02/95437273000a9941930063776a0673ced1e4348ba20ccdae6dc0c14575a7/django_cookie_consent-2.0.1-py3-none-any.whl", hash = "sha256:a2f69b29f27c749a1a306bd6b7169a8054babae258a881acb247ed784d444eca", size = 30802, upload-time = "2026-11-19T09:41:33.864Z" },
 ]
 
 [[package]]
@@ -1878,7 +1878,7 @@ requires-dist = [
     { name = "django-browser-reload", marker = "extra == 'development'", specifier = "==1.21.0" },
     { name = "django-cachalot", specifier = "==2.9.1" },
     { name = "django-click", specifier = "==2.5.0" },
-    { name = "django-cookie-consent", specifier = "==1.0.0" },
+    { name = "django-cookie-consent", specifier = "==2.0.1" },
     { name = "django-cors-headers", specifier = "==4.9.0" },
     { name = "django-debug-toolbar", marker = "extra == 'development'", specifier = "==8.0.0" },
     { name = "django-environ", specifier = "==0.14.0" },
