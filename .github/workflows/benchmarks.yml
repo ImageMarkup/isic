@@ -21,7 +21,7 @@ jobs:
     runs-on: ${{ needs.start-runner.outputs.label }}
     services:
       postgres:
-        image: pgvector/pgvector:0.8.7-pg18
+        image: pgvector/pgvector:1.0.0-pg18
         env:
           POSTGRES_PASSWORD: postgres
         options: >-
