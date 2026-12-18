@@ -80,10 +80,8 @@ def create_study_from_csv(  # noqa: PLR0912, PLR0913, PLR0917, C901
 
     annotations = []
     responses = []
-    with click.progressbar(
-        responses_df.iterrows(), length=len(responses_df), label="Creating responses"
-    ) as bar:
-        for _, row in bar:
+    with click.progressbar(responses_df.to_dict("records"), label="Creating responses") as bar:
+        for row in bar:
             task = study.tasks.get(annotator__pk=row["annotator_id"], image__isic_id=row["isic_id"])
             annotation = Annotation(
                 study_id=task.study_id,
