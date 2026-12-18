@@ -131,6 +131,7 @@ def get_elasticsearch_client() -> "Elasticsearch":
     return Elasticsearch(
         settings.ISIC_ELASTICSEARCH_URL.geturl(),
         transport_class=InstrumentedTransport,
+        request_timeout=10,
     )
 
 
