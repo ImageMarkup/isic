@@ -1,0 +1,91 @@
+{% extends 'core/base.html' %}
+{% load humanize %}
+{% load localtime %}
+
+{% block title %}My Contributions | {% endblock %}
+
+{% block content %}
+  <header class="flex flex-wrap items-end justify-between gap-4 border-b border-gray-100 pb-4">
+    <div class="max-w-3xl">
+      <div class="heading-1">My Contributions</div>
+      <p class="mt-1 text-base-content/70">
+        The cohorts your institutions contribute to the Archive, the images you uploaded yourself, and where each is in review and publishing.
+      </p>
+    </div>
+    <a href="{% url 'upload/select-or-create-contributor' %}" class="btn btn-primary">
+      <i class="ri-upload-2-line"></i> Upload images
+    </a>
+  </header>
+
+  {% if owned_contributors or other_contributors %}
+    <div class="stats stats-vertical sm:stats-horizontal border border-base-300 w-full my-6">
+      <div class="stat">
+        <div class="stat-title">Images uploaded</div>
+        <div class="stat-value">{{ totals.all|intcomma }}</div>
+        <div class="stat-desc">{{ totals.mine|intcomma }} uploaded by you, across {{ num_cohorts }} cohort{{ num_cohorts|pluralize }}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-title">Published</div>
+        <div class="stat-value text-success">{{ totals.published|intcomma }}</div>
+        <div class="stat-desc">available in the Archive</div>
+      </div>
+      <div class="stat">
+        <div class="stat-title">In progress</div>
+        <div class="stat-value">{{ totals.in_flight|intcomma }}</div>
+        <div class="stat-desc">
+          {{ totals.awaiting_review|intcomma }} awaiting review, {{ totals.accepted|intcomma }} accepted
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-title">Rejected</div>
+        <div class="stat-value {% if totals.rejected %}text-error{% endif %}">{{ totals.rejected|intcomma }}</div>
+        <div class="stat-desc">{{ totals.failed|intcomma }} failed, {{ totals.skipped|intcomma }} skipped</div>
+      </div>
+    </div>
+
+    {% if owned_contributors %}
+      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mt-12 mb-4">
+        <h2 class="heading-2">Your institutions</h2>
+        <span class="text-sm text-base-content/60">Everything uploaded under the contributors you own, by anyone.</span>
+      </div>
+      <div class="space-y-8">
+        {% for entry in owned_contributors %}
+          {% include 'ingest/partials/contribution_group.html' %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if other_contributors %}
+      {% if owned_contributors %}
+        <hr class="mt-12 border-base-300">
+      {% endif %}
+      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mt-12 mb-4">
+        <h2 class="heading-2">Your uploads elsewhere</h2>
+        <span class="inline-flex items-center gap-1 text-sm text-base-content/60">
+          Images you uploaded into cohorts under contributors you don't own.
+          <span class="tooltip tooltip-bottom"
+                data-tip="This happens when ISIC staff upload on an institution's behalf, when you are no longer an owner of a contributor you uploaded for, or when a cohort you uploaded to was merged into another contributor's cohort.">
+            <i class="ri-information-line text-base"></i>
+          </span>
+        </span>
+      </div>
+      <div class="space-y-8">
+        {% for entry in other_contributors %}
+          {% include 'ingest/partials/contribution_group.html' %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="my-12 text-center border border-dashed border-base-300 rounded-box py-16 px-8">
+      <i class="ri-image-add-line text-5xl text-base-content/30"></i>
+      <div class="heading-3 mt-4">You haven't contributed any images yet</div>
+      <p class="mt-2 mx-auto max-w-xl text-base-content/70">
+        Uploads are organized by contributor (your institution) and cohort (a group of images that share
+        licensing and the same patient and lesion namespace).
+      </p>
+      <a href="{% url 'upload/select-or-create-contributor' %}" class="btn btn-primary mt-6">
+        <i class="ri-upload-2-line"></i> Start an upload
+      </a>
+    </div>
+  {% endif %}
+{% endblock %}
