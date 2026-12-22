@@ -20,10 +20,17 @@
     </button>
 
     {% if request.user.is_authenticated %}
-      <div class="hidden md:flex">
-        {{ request.user.email }} ({{ request.user.profile.hash_id }})
-      </div>
-      <a class="btn ml-4" href="{% url 'account_logout' %}">Sign Out</a>
+      <button class="btn btn-ghost normal-case font-normal ml-2" popovertarget="navbar-user-menu">
+        <i class="ri-user-line text-xl md:hidden"></i>
+        <span class="hidden md:inline">{{ request.user.email }} ({{ request.user.profile.hash_id }})</span>
+        <i class="ri-arrow-down-s-line"></i>
+      </button>
+      <ul class="dropdown dropdown-end menu w-max rounded-box bg-base-100 shadow-sm"
+          popover id="navbar-user-menu">
+        <li><a href="{% url 'ingest/my-contributions' %}">My Contributions</a></li>
+        <hr class="my-1 border-base-content/10">
+        <li><a href="{% url 'account_logout' %}">Sign Out</a></li>
+      </ul>
     {% else %}
       <a class="btn ml-4" href="{% url 'account_login' %}">Sign In</a>
     {% endif %}

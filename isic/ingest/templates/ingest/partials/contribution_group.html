@@ -1,0 +1,106 @@
+{% load humanize %}
+{% load localtime %}
+{% load display %}
+{% load accession %}
+
+<section>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3">
+    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg {% if entry.is_owner %}bg-primary/10 text-primary{% else %}bg-base-200 text-base-content/60{% endif %}">
+      <i class="{% if entry.is_owner %}ri-building-2-line{% else %}ri-upload-cloud-2-line{% endif %} text-2xl"></i>
+    </span>
+    <h3 class="heading-3">{{ entry.contributor.institution_name }}</h3>
+    {% if entry.contributor.institution_url %}
+      <a href="{{ entry.contributor.institution_url }}" target="_blank" rel="noopener"
+         class="text-sm text-base-content/60 link link-hover">{{ entry.contributor.institution_url }}</a>
+    {% endif %}
+    {% if entry.is_owner and entry.can_view %}
+      <a href="{% url 'upload/select-or-create-cohort' entry.contributor.pk %}"
+         class="ml-auto btn btn-xs btn-ghost">New cohort</a>
+    {% endif %}
+  </div>
+
+  <div class="border border-base-300 rounded-box divide-y divide-base-300" x-data="{ expanded: false }">
+    {% for summary in entry.cohorts %}
+      {% with cohort=summary.cohort %}
+        {% url 'upload/cohort-files' cohort.pk as files_url %}
+        <div class="p-4 flex flex-col gap-3" {% if forloop.counter > 3 %}x-show="expanded" x-cloak{% endif %}>
+          <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-lg">
+                {% if summary.can_view %}
+                  <a href="{{ files_url }}" class="link link-hover link-primary">{{ cohort.name }}</a>
+                {% else %}
+                  {{ cohort.name }}
+                {% endif %}
+              </div>
+              <div class="text-sm text-base-content/60">
+                {% if summary.latest_upload %}
+                  Last upload {% localtime summary.latest_upload %}
+                {% else %}
+                  Created {% localtime cohort.created %}
+                {% endif %}
+                &middot; {{ cohort.get_default_copyright_license_display }}
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              {% if summary.can_view %}
+                <a href="{{ files_url }}" class="btn btn-sm">Add files</a>
+              {% endif %}
+              {% if summary.collection_visible and summary.counts.published %}
+                <a href="{% url 'core/collection-detail' cohort.collection_id %}" class="btn btn-sm btn-ghost">
+                  View published images
+                </a>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if summary.total %}
+            <div class="flex h-3 w-full overflow-hidden rounded-full bg-base-200" title="{{ summary.total|intcomma }} images">
+              {% for segment in summary.segments %}
+                <div class="h-full {{ segment.state|state_css }}"
+                     style="width: {{ segment.pct }}%; min-width: 3px"
+                     title="{{ segment.count|intcomma }} {{ segment.state|state_label }}"></div>
+              {% endfor %}
+            </div>
+            <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+              <span class="font-semibold">{{ summary.total|intcomma }} images{% if not entry.is_owner %} uploaded by you{% endif %}</span>
+              {% for segment in summary.segments %}
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="inline-block size-2.5 rounded-full {{ segment.state|state_css }}"></span>
+                  {{ segment.count|intcomma }} {{ segment.state|state_label }}
+                </span>
+              {% endfor %}
+            </div>
+            {% if summary.uploaders %}
+              <div class="flex flex-wrap items-center gap-1.5 text-sm">
+                <span class="text-base-content/60 mr-1">Uploaded by</span>
+                {% for uploader in summary.uploaders %}
+                  <span class="badge {% if uploader.is_you %}badge-primary{% else %}badge-ghost{% endif %}">
+                    {% if uploader.user and not uploader.is_you %}{% user_link uploader.user uploader.label %}{% else %}{{ uploader.label }}{% endif %}
+                    <span class="font-semibold">{{ uploader.count|intcomma }}</span>
+                  </span>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% else %}
+            <div class="text-sm text-base-content/60">
+              No images yet.
+              {% if summary.can_view %}
+                <a href="{{ files_url }}" class="link link-primary">Add a zip or an image</a> to get started.
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      {% endwith %}
+    {% endfor %}
+    {% if entry.cohorts|length > 3 %}
+      {% with extra=entry.cohorts|length|add:"-3" %}
+        <button type="button" class="btn btn-ghost btn-sm w-full rounded-t-none" @click="expanded = !expanded">
+          <span x-show="!expanded">Show {{ extra }} more cohort{{ extra|pluralize }}</span>
+          <span x-show="expanded" x-cloak>Show fewer</span>
+          <i class="ri-arrow-down-s-line" :class="{ 'rotate-180': expanded }"></i>
+        </button>
+      {% endwith %}
+    {% endif %}
+  </div>
+</section>

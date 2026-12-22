@@ -2,6 +2,7 @@ from django.urls import path
 
 from isic.ingest.views.accession import accession_cog_viewer
 from isic.ingest.views.cohort import cohort_detail, cohort_list, cohort_merge, cohort_publish
+from isic.ingest.views.contributions import my_contributions
 from isic.ingest.views.contributor import contributor_merge
 from isic.ingest.views.metadata import (
     metadata_apply,
@@ -61,6 +62,7 @@ urlpatterns = [
     ),
     path("upload/<int:pk>/publish/", cohort_publish, name="upload/cohort-publish"),
     path("metadata-validator/", metadata_validator, name="ingest/metadata-validator"),
+    path("contributions/", my_contributions, name="ingest/my-contributions"),
     # Staff pages
     path(
         "staff/accession-cog-viewer/<int:pk>/",

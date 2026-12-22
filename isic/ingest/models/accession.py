@@ -210,13 +210,13 @@ class AccessionQuerySet(models.QuerySet["Accession"]):
         return self.filter(engagement__isnull=False)
 
     def with_state(self, state: "AccessionState"):
-        return self.filter(_STATE_FILTERS[state])
+        return self.filter(state.filter)
 
     def in_flight(self):
         """Return every accession except the ones in a terminal state."""
         terminal = Q()
         for state in _TERMINAL_STATES:
-            terminal |= _STATE_FILTERS[state]
+            terminal |= state.filter
 
         return self.exclude(terminal)
 
@@ -302,6 +302,11 @@ class AccessionState(StrEnum):
     def terminal(self) -> bool:
         """Whether an accession in this state is done moving."""
         return self in _TERMINAL_STATES
+
+    @property
+    def filter(self) -> Q:
+        """Predicate selecting accessions in this state, usable as a queryset or Count filter."""
+        return _STATE_FILTERS[self]
 
 
 # rejected is deliberately absent: staff can re-review, and any later metadata change deletes the
