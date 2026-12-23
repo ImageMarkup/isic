@@ -1,9 +1,15 @@
 from collections.abc import Callable
 import logging
 from typing import Any
+from urllib.parse import unquote
 
 from allauth.account.views import logout
-from django.http import HttpRequest, HttpResponseBase, HttpResponseRedirect
+from django.http import (
+    HttpRequest,
+    HttpResponseBadRequest,
+    HttpResponseBase,
+    HttpResponseRedirect,
+)
 from django.urls import reverse
 from django.utils.http import urlencode
 from sentry_sdk import set_tag
@@ -12,6 +18,20 @@ from isic.core.views.terms_of_use import terms_of_use
 from isic.login.views import accept_terms_of_use
 
 logger = logging.getLogger(__name__)
+
+
+class RejectNulBytesMiddleware:
+    # Postgres rejects NUL bytes in text parameters, so a lookup with one raises a DataError.
+    # nginx and Cloudflare (and so Render) answer a NUL in the path with 400 before it reaches
+    # the app. Others (like Heroku, Caddy) pass it through.
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if "\x00" in request.path or "\x00" in unquote(request.META.get("QUERY_STRING", "")):
+            return HttpResponseBadRequest()
+
+        return self.get_response(request)
 
 
 class SentryMiddleware:
