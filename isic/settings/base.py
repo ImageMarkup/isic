@@ -82,6 +82,7 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     # GZipMiddleware can be after WhiteNoiseMiddleware, as WhiteNoise performs its own compression
     "django.middleware.gzip.GZipMiddleware",
+    "isic.middleware.RejectNulBytesMiddleware",
     # "SentryMiddleware" does nothing for incoming requests, but adds user-based tags
     # to outgoing response objects, so run this after (on responses) "SessionMiddleware"
     # has completed, in case that does anything to the current user.
