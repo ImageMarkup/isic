@@ -95,3 +95,5 @@ sentry_sdk.init(
 # while it transparently retries them. An exhausted retry raises, which is reported on its own.
 sentry_sdk.integrations.logging.ignore_logger("elastic_transport.transport")
 sentry_sdk.integrations.logging.ignore_logger("elastic_transport.node_pool")
+# Django already answers a request for an unknown host (such as the herokuapp.com domain) with 400.
+sentry_sdk.integrations.logging.ignore_logger("django.security.DisallowedHost")
