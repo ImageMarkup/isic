@@ -44,7 +44,10 @@ jobs:
         ports:
           - 9200:9200
       seaweedfs:
-        image: chrislusf/seaweedfs:4.58
+        # Below 4.58, until 4.60: from 4.58 the filer books a whole chunk for every small upload that
+        # follows a large one in the same bucket, so sponsored_blobs runs the runner out of volumes.
+        # Fixed upstream after 4.59 (seaweedfs/seaweedfs#14329); renovate.json5 skips 4.58 and 4.59.
+        image: chrislusf/seaweedfs:4.57
         env:
           AWS_ACCESS_KEY_ID: seaweedAccessKey
           AWS_SECRET_ACCESS_KEY: seaweedSecretKey

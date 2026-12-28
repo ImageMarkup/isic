@@ -23,5 +23,11 @@
       matchPackageNames: ['gdal'],
       enabled: false,
     },
+    {
+      // 4.58 and 4.59 break the benchmarks, see benchmarks.yml.
+      matchDepNames: ['chrislusf/seaweedfs'],
+      matchFileNames: ['.github/workflows/benchmarks.yml', '.github/workflows/benchmarks-backfill.yml'],
+      allowedVersions: '!/^4\\.5[89]$/',
+    },
   ],
 }

@@ -48,7 +48,8 @@ jobs:
         ports:
           - 9200:9200
       seaweedfs:
-        image: chrislusf/seaweedfs:4.58
+        # See benchmarks.yml.
+        image: chrislusf/seaweedfs:4.57
         env:
           AWS_ACCESS_KEY_ID: seaweedAccessKey
           AWS_SECRET_ACCESS_KEY: seaweedSecretKey
