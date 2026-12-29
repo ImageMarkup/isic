@@ -266,6 +266,18 @@ number_range_value = (
 bool_value = one_of("true false *").add_parse_action(BoolValue)
 
 
+def metadata_field_lookup(field_name: str) -> str:
+    """Return the ORM lookup, relative to Image, for a metadata field as it appears in search."""
+    if field_name == "age_approx":
+        return "accession__age__approx"
+
+    for field in Accession.remapped_internal_fields:
+        if field.csv_field_name == field_name:
+            return f"accession__{field.relation_name}__id"
+
+    return f"accession__{field_name}"
+
+
 def convert_term(s, loc, toks):
     negate = False
 
@@ -281,17 +293,13 @@ def convert_term(s, loc, toks):
         # isic_id can't be used with wildcards since it's a foreign key, so join the table and
         # refer to the __id.
         "isic_id": "isic__id",
-        "age_approx": "accession__age__approx",
         "copyright_license": "accession__copyright_license",
     }
-
-    for field in Accession.remapped_internal_fields:
-        field_to_lookup_map[field.csv_field_name] = f"accession__{field.relation_name}__id"
 
     if toks[0] in field_to_lookup_map:
         return SearchTermKey(field_to_lookup_map[toks[0]], negate)
 
-    return SearchTermKey(f"accession__{toks[0]}", negate)
+    return SearchTermKey(metadata_field_lookup(toks[0]), negate)
 
 
 def es_convert_term(s, loc, toks):

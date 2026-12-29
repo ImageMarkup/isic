@@ -14,6 +14,7 @@ from django.db.models.functions import Upper
 from django.db.models.query_utils import Q
 from django.urls import reverse
 from django_extensions.db.models import TimeStampedModel
+from isic_metadata import FIELD_REGISTRY
 from pgvector.django import CosineDistance
 
 from isic.core.dsl import django_parser, parse_query
@@ -148,6 +149,15 @@ class Image(CreationSortedTimeStampedModel):
     @property
     def has_embedding(self) -> bool:
         return hasattr(self, "embedding_relation")
+
+    @staticmethod
+    def metadata_field_names() -> list[str]:
+        """Return the names of the metadata fields an image exposes, as opposed to an accession."""
+        return list(FIELD_REGISTRY) + [
+            name
+            for computed_field in Accession.computed_fields
+            for name in computed_field.output_field_names
+        ]
 
     @property
     def metadata(self) -> dict:
