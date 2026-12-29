@@ -200,6 +200,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "isic.core.tasks.run_health_checks_task",
         "schedule": crontab(minute="0", hour="0"),
     },
+    "refresh-metadata-field-summaries": {
+        "task": "isic.core.tasks.refresh_metadata_field_summaries_task",
+        "schedule": dt.timedelta(hours=6),
+    },
 }
 CELERY_WORKER_MAX_MEMORY_PER_CHILD = 256 * 1024
 
@@ -209,6 +213,14 @@ CACHES = {
     # specific cache keys. this isn't on the roadmap for django, see
     # https://code.djangoproject.com/ticket/35039#comment:1.
     "default": env.cache_url("DJANGO_CACHE_URL", backend="django_redis.cache.RedisCache"),
+    # precomputed values that must outlive redis eviction. entries never expire; scheduled
+    # tasks overwrite them. the table is created by a core migration.
+    "persistent": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "core_persistent_cache",
+        "TIMEOUT": None,
+        "OPTIONS": {"MAX_ENTRIES": 10_000},
+    },
 }
 DJANGO_REDIS_SCAN_ITERSIZE = 1_000
 CACHALOT_CACHE_ITERATORS = False
