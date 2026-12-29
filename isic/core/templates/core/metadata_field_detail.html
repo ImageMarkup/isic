@@ -105,7 +105,7 @@
             {% for value in values %}
               <tr>
                 <td class="w-64 font-mono">
-                  <a class="link link-primary" href="{% url 'core/image-browser' %}?query={{ field_name }}:{{ value.value|urlencode }}">{{ value.value }}</a>
+                  <a class="link link-primary" href="{% url 'core/image-browser' %}?query={{ value.query|urlencode }}">{{ value.value }}</a>
                 </td>
                 <td>
                   <div class="bg-primary h-4 rounded-sm" style="width: {{ value.width|floatformat:1 }}%"></div>

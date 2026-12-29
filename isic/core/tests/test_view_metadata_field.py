@@ -1,6 +1,10 @@
+from django.db.models import Q
 from django.urls import reverse
 import pytest
 from pytest_lazy_fixtures import lf
+
+from isic.core.dsl import django_parser, parse_query
+from isic.core.metadata_summaries import value_query
 
 
 @pytest.fixture
@@ -106,3 +110,16 @@ def test_metadata_field_pages_staff_view(staff_client, metadata_field_dataset):
     sex_field = next(f for f in r.context["fields"] if f["name"] == "sex")
     assert sex_field["present"] == len(public_images) + len(private_images)
     assert "staff_view=1" in sex_field["url"]
+
+
+@pytest.mark.parametrize(
+    ("field_name", "value", "lookup"),
+    [
+        ("diagnosis_3", "Benign melanocytic proliferations", "accession__diagnosis_3"),
+        ("mel_mitotic_index", "<1/mm^2", "accession__mel_mitotic_index"),
+        ("melanocytic", True, "accession__melanocytic"),
+        ("fitzpatrick_skin_type", "III", "accession__fitzpatrick_skin_type"),
+    ],
+)
+def test_metadata_value_query_parses(field_name, value, lookup):
+    assert parse_query(django_parser, value_query(field_name, value)) == Q(**{lookup: value})
