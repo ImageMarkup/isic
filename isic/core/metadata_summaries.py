@@ -204,6 +204,13 @@ def _identifier_summary(
     }, example_filters
 
 
+def value_query(field_name: str, value: Any) -> str:
+    """Return a search query matching images with exactly this value for the field."""
+    if isinstance(value, bool):
+        return f"{field_name}:{str(value).lower()}"
+    return f'{field_name}:"{value}"'
+
+
 def _categorical_summary(
     images_with_value: QuerySet[Image], images_with_value_count: int, field_name: str
 ) -> tuple[dict, list[dict]]:
@@ -212,6 +219,7 @@ def _categorical_summary(
     for value in values:
         value["share"] = format_percentage(value["n"], images_with_value_count)
         value["width"] = 100 * value["n"] / peak
+        value["query"] = value_query(field_name, value["value"])
     used_values = {str(value["value"]) for value in values}
     example_filters = [{"value": value["value"]} for value in values[:8]]
     return {
