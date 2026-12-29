@@ -8,7 +8,13 @@
   <tbody>
     {% for field, value in metadata.items %}
       <tr class="hover:bg-base-300">
-        <td>{{ field }}</td>
+        <td>
+          {% if link_fields %}
+            <a class="link link-primary" href="{% url 'core/metadata-field-detail' field %}">{{ field }}</a>
+          {% else %}
+            {{ field }}
+          {% endif %}
+        </td>
         <td>{{ value }}</td>
       </tr>
     {% endfor %}

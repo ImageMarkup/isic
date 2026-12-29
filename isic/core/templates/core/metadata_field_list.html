@@ -1,0 +1,85 @@
+{% extends 'core/base.html' %}
+{% load humanize %}
+
+{% block title %}Metadata Fields | {% endblock %}
+
+{% block head_extra %}
+  {{ block.super }}
+  <script>
+    function fieldTable() {
+      return {
+        fields: JSON.parse(document.getElementById('fields').textContent),
+        columns: [
+          {key: 'name', label: 'Field'},
+          {key: 'type', label: 'Type'},
+          {key: 'kind', label: 'Kind'},
+          {key: 'present', label: 'Images with value', cls: 'text-right'},
+          {key: 'coverage', label: 'Coverage', cls: 'w-1/3'},
+        ],
+        sortKey: 'name',
+        sortDir: 1,
+        sortBy(key) {
+          this.sortDir = this.sortKey === key ? -this.sortDir : 1;
+          this.sortKey = key;
+        },
+        sorted() {
+          const key = this.sortKey;
+          const dir = this.sortDir;
+          return [...this.fields].sort((a, b) => {
+            const cmp = typeof a[key] === 'number' ? a[key] - b[key] : a[key].localeCompare(b[key]);
+            return cmp * dir;
+          });
+        },
+      };
+    }
+  </script>
+{% endblock %}
+
+{% block content %}
+  <div class="flex items-center gap-3">
+    <div class="heading-1">Metadata Fields</div>
+    {% if request.user.is_staff %}
+      <form method="get" class="ml-auto">
+        <label class="label cursor-pointer gap-2">
+          <span class="label-text">Staff view</span>
+          <span class="tooltip tooltip-left" data-tip="Includes private images, private collections, and a cohort breakdown"><i class="ri-information-line text-base-content/50"></i></span>
+          <input type="checkbox" name="staff_view" value="1" class="toggle toggle-primary" {% if staff_view %}checked{% endif %} onchange="this.form.submit()">
+        </label>
+      </form>
+    {% endif %}
+  </div>
+  <p class="text-gray-600 mb-6">Coverage across {{ total|intcomma }} {% if staff_view %}public and private{% else %}public{% endif %} images.</p>
+
+  {{ fields|json_script:"fields" }}
+  <div x-data="fieldTable()">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <template x-for="col in columns" :key="col.key">
+            <th class="cursor-pointer select-none" :class="col.cls" @click="sortBy(col.key)">
+              <span x-text="col.label"></span>
+              <i x-show="sortKey === col.key" :class="sortDir === 1 ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'"></i>
+            </th>
+          </template>
+        </tr>
+      </thead>
+      <tbody>
+        <template x-for="field in sorted()" :key="field.name">
+          <tr>
+            <td><a class="link link-primary font-mono" :href="field.url" x-text="field.name"></a></td>
+            <td><span class="badge badge-ghost" x-text="field.type"></span></td>
+            <td><span class="badge badge-outline" x-text="field.kind"></span></td>
+            <td class="text-right" x-text="field.present.toLocaleString()"></td>
+            <td>
+              <div class="flex items-center gap-2">
+                <progress class="progress progress-primary w-full" :value="field.coverage" max="100"></progress>
+                <span class="w-14 text-right text-sm" x-text="field.coverage_display"></span>
+              </div>
+            </td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </div>
+
+{% endblock %}

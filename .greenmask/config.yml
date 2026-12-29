@@ -65,6 +65,7 @@ dump:
       - "oauth2_provider_devicegrant"
       - "socialaccount_socialtoken"
       - "socialaccount_socialaccount"
+      - "core_persistent_cache"
 
 
   transformation:

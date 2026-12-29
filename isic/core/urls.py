@@ -1,6 +1,7 @@
-from django.urls import path
+from django.urls import path, register_converter
 from django.views.generic.base import TemplateView
 
+from isic.core.converters import MetadataFieldConverter
 from isic.core.views.collections import (
     collection_create,
     collection_create_doi,
@@ -20,9 +21,12 @@ from isic.core.views.images import (
     staff_image_pins,
 )
 from isic.core.views.lesion import lesion_detail
+from isic.core.views.metadata import metadata_field_detail, metadata_field_list
 from isic.core.views.staff_tools import staff_tools
 from isic.core.views.terms_of_use import terms_of_use
 from isic.core.views.users import staff_list, user_detail
+
+register_converter(MetadataFieldConverter, "metadata_field")
 
 urlpatterns = [
     path(
@@ -33,6 +37,12 @@ urlpatterns = [
     path("staff/", staff_tools, name="core/staff-tools"),
     path("staff/users/", staff_list, name="core/staff-list"),
     path("data-explorer/", data_explorer, name="core/data-explorer"),
+    path("metadata/", metadata_field_list, name="core/metadata-field-list"),
+    path(
+        "metadata/<metadata_field:field_name>/",
+        metadata_field_detail,
+        name="core/metadata-field-detail",
+    ),
     path("staff/embargoed-dashboard/", embargoed_dashboard, name="core/embargoed-dashboard"),
     path(
         "images/",

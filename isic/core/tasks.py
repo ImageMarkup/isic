@@ -10,7 +10,7 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.sites.models import Site
-from django.core.cache import cache
+from django.core.cache import cache, caches
 from django.core.files.storage import default_storage, storages
 from django.core.mail import send_mail
 from django.db import connection, transaction
@@ -22,6 +22,12 @@ from urllib3.exceptions import ConnectionError as Urllib3ConnectionError
 from urllib3.exceptions import TimeoutError as Urllib3TimeoutError
 
 from isic.core.health import run_all_health_checks
+from isic.core.metadata_summaries import (
+    compute_field_list,
+    compute_field_summary,
+    field_list_cache_key,
+    field_summary_cache_key,
+)
 from isic.core.models.collection import Collection
 from isic.core.models.image import Image
 from isic.core.search import bulk_add_to_search_index
@@ -264,6 +270,19 @@ def generate_archive_snapshot_task() -> None:
 @shared_task(soft_time_limit=10, time_limit=15)
 def prune_expired_oauth_tokens_task():
     clear_expired_oauth_tokens()
+
+
+@shared_task(soft_time_limit=60 * 60, time_limit=60 * 60 + 60, queue="stats-aggregation")
+def refresh_metadata_field_summaries_task():
+    summary_cache = caches["persistent"]
+    for staff_view in (False, True):
+        summary_cache.set(field_list_cache_key(staff_view), compute_field_list(staff_view), None)
+        for field_name in Image.metadata_field_names():
+            summary_cache.set(
+                field_summary_cache_key(field_name, staff_view),
+                compute_field_summary(field_name, staff_view),
+                None,
+            )
 
 
 @shared_task(soft_time_limit=10 * 60, time_limit=10 * 60 + 60)
