@@ -6,7 +6,7 @@
   <div class="flex-col grow-[0.5] md:mr-6 mb-6">
     <div class="heading-3">Clinical</div>
     <div class="overflow-x-auto">
-      {% include 'core/image_detail/metadata_table.html' %}
+      {% include 'core/image_detail/metadata_table.html' with link_fields=True %}
     </div>
   </div>
   {% if unstructured_metadata %}
