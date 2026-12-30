@@ -64,15 +64,15 @@ def study_task_detail(request, pk):
 
                 # TODO: markups, one day?
                 for question_pk, response_value in form.cleaned_data.items():
-                    if response_value == "":
+                    if response_value in ("", None):
                         continue
                     question = form.questions[int(question_pk)]
                     if question.type == Question.QuestionType.NUMBER:
                         annotation.responses.create(
                             question=question,
                             value=int(response_value)
-                            if float(response_value).is_integer()
-                            else float(response_value),
+                            if response_value.is_integer()
+                            else response_value,
                         )
                     elif question.type == Question.QuestionType.MULTISELECT:
                         choice_pks = [int(pk) for pk in response_value]
