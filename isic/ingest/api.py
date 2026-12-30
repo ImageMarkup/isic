@@ -22,6 +22,7 @@ from isic.ingest.models import Accession, Cohort, Contributor, Lesion, MetadataF
 from isic.ingest.models.lesion import get_lesion_count_for_user
 from isic.ingest.services.accession import create_accession
 from isic.ingest.services.accession.review import bulk_create_accession_reviews
+from isic.ingest.services.contributor import create_contributor
 from isic.ingest.tasks import update_metadata_task
 
 
@@ -207,7 +208,7 @@ def cohort_detail(request, id: int):
     return Response(CohortSerializer(get_object_or_404(qs, id=id)).data)
 
 
-class ContributorCreateSerializer(serializers.Serializer):
+class ContributorCreateSerializer(StrictSerializer):
     institution_name = serializers.CharField(
         max_length=255, allow_blank=True, trim_whitespace=False
     )
@@ -297,12 +298,10 @@ def contributor_detail(request, id: int):
     return Response(ContributorDetailSerializer(get_object_or_404(qs, id=id)).data)
 
 
-@transaction.atomic
 def _contributor_create(request):
     payload = ContributorCreateSerializer(data=request.data)
     payload.is_valid(raise_exception=True)
-    contributor = Contributor.objects.create(creator=request.user, **payload.validated_data)
-    contributor.owners.add(request.user)
+    contributor = create_contributor(creator=request.user, **payload.validated_data)
     return Response(ContributorSerializer(contributor).data, status=status.HTTP_201_CREATED)
 
 
