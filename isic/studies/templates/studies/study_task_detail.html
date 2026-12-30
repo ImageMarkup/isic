@@ -97,7 +97,7 @@
             {{ field }}
           </div>
         {% endfor %}
-        <button {% if preview_mode %}disabled{% endif %} type="submit" class="btn btn-primary min-w-full">
+        <button {% if not can_respond %}disabled{% endif %} type="submit" class="btn btn-primary min-w-full">
           Respond and continue
         </button>
       </form>
