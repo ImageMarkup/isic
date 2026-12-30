@@ -7,7 +7,7 @@ from django.contrib.postgres.indexes import GinIndex, OpClass
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.constraints import CheckConstraint, UniqueConstraint
-from django.db.models.expressions import F
+from django.db.models.expressions import Exists, F, OuterRef
 from django.db.models.functions import Upper
 from django.db.models.query_utils import Q
 from django.urls import reverse
@@ -230,7 +230,13 @@ class CollectionPermissions:
         if user_obj.is_staff:
             return qs
         if user_obj.is_authenticated:
-            return qs.filter(Q(public=True) | Q(creator=user_obj) | Q(shares=user_obj))
+            return qs.filter(
+                Q(public=True)
+                | Q(creator=user_obj)
+                | Exists(
+                    CollectionShare.objects.filter(collection=OuterRef("pk"), grantee=user_obj)
+                )
+            )
 
         return qs.public()
 
