@@ -3,6 +3,7 @@ import zipfile
 
 from django.conf import settings
 from django.contrib.auth.models import User
+from django.core.exceptions import SuspiciousFileOperation, ValidationError
 from django.core.mail import send_mail
 from django.core.validators import FileExtensionValidator
 from django.db import models, transaction
@@ -128,7 +129,7 @@ class ZipUpload(CreationSortedTimeStampedModel):
 
                 self.accessions.update(status=AccessionStatus.CREATED)
 
-        except zipfile.BadZipFile as e:
+        except (zipfile.BadZipFile, SuspiciousFileOperation, ValidationError) as e:
             logger.warning("Failed zip extraction: %d <%s>: invalid zip: %s", self.pk, self, e)
             sentry_sdk.capture_exception(e)
             self.status = ZipUploadStatus.FAILED

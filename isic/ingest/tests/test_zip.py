@@ -1,4 +1,5 @@
 import io
+import zipfile
 
 import pytest
 
@@ -9,6 +10,7 @@ from isic.ingest.models import (
     ZipUploadFailReason,
     ZipUploadStatus,
 )
+from isic.ingest.tests.zip_streams import data_dir
 
 
 @pytest.fixture(params=[b"", b"corrupt_zip"], ids=["empty", "corrupt"])
@@ -154,6 +156,26 @@ def test_zip_extract_and_notify_invalid(mailoutbox, invalid_zip):
     assert mailoutbox[0].subject == "A problem processing your zip file"
     assert "corrupt" in mailoutbox[0].body
     assert invalid_zip.creator.email in mailoutbox[0].to
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("entry_name", ["a/..", f"{'a' * 300}.jpg"], ids=["dot-dot", "too-long"])
+def test_zip_extract_and_notify_unstorable_entry_name(mailoutbox, zip_upload_factory, entry_name):
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, mode="w") as zip_file:
+        # a ZipInfo keeps the name as given, where write() would normalize it
+        zip_file.writestr(zipfile.ZipInfo(entry_name), (data_dir / "ISIC_0000000.jpg").read_bytes())
+    zip_upload = zip_upload_factory(blob__from_func=lambda: stream)
+
+    with pytest.raises(ZipUpload.InvalidExtractError):
+        zip_upload.extract_and_notify()
+
+    zip_upload.refresh_from_db()
+    assert zip_upload.status == ZipUploadStatus.FAILED
+    assert zip_upload.fail_reason == ZipUploadFailReason.INVALID
+    assert Accession.objects.count() == 0
+    assert len(mailoutbox) == 1
+    assert zip_upload.creator.email in mailoutbox[0].to
 
 
 @pytest.mark.django_db
