@@ -119,8 +119,9 @@ class BaseStudyForm(forms.Form):
     def clean_collection(self) -> bool:
         value = self.cleaned_data["collection"]
 
-        if not self.user.has_perm("core.view_collection", value):
-            raise ValidationError("You don't have access to create a study for that collection.")
+        # creating a study locks the collection, so being able to see the collection is not enough.
+        if not self.user.has_perm("core.edit_collection", value):
+            raise ValidationError("You can only create a study for a collection you own.")
 
         return value
 

@@ -88,7 +88,7 @@ def study_create(request):
     )
     CustomQuestionFormSet = formset_factory(CustomQuestionForm, extra=0)  # noqa: N806
 
-    visible_collections = get_visible_objects(request.user, "core.view_collection").order_by("name")
+    visible_collections = get_visible_objects(request.user, "core.edit_collection").order_by("name")
 
     base_form = BaseStudyForm(
         request.POST or None, user=request.user, collections=visible_collections
