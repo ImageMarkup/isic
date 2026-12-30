@@ -11,8 +11,8 @@
     </ul>
   </div>
 
-  <div class="flex items-center gap-3">
-    <div class="heading-1 font-mono">{{ field_name }}</div>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <div class="heading-1 font-mono text-2xl sm:text-4xl wrap-anywhere">{{ field_name }}</div>
     <span class="badge badge-ghost">{{ field_type }}</span>
     <span class="badge badge-outline">{{ kind }}</span>
     {% if request.user.is_staff %}
@@ -26,7 +26,7 @@
     {% endif %}
   </div>
 
-  <div class="stats stats-vertical sm:stats-horizontal border border-base-300 w-full my-6">
+  <div class="field-stats my-6">
     <div class="stat">
       <div class="stat-title">Images with value</div>
       <div class="stat-value">{{ present_count|intcomma }}</div>
@@ -75,7 +75,7 @@
                 <td>
                   <div class="bg-primary h-4 rounded-sm" style="width: {{ bucket.width|floatformat:1 }}%"></div>
                 </td>
-                <td class="w-24 text-right">{{ bucket.n|intcomma }}</td>
+                <td class="hidden sm:table-cell w-24 text-right">{{ bucket.n|intcomma }}</td>
                 <td class="w-16 text-right text-gray-500">{{ bucket.share }}</td>
               </tr>
             {% endfor %}
@@ -91,7 +91,7 @@
                 <td>
                   <div class="bg-primary h-4 rounded-sm" style="width: {{ size.width|floatformat:1 }}%"></div>
                 </td>
-                <td class="w-24 text-right">{{ size.n|intcomma }}</td>
+                <td class="hidden sm:table-cell w-24 text-right">{{ size.n|intcomma }}</td>
                 <td class="w-16 text-right text-gray-500">{{ size.share }}</td>
               </tr>
             {% endfor %}
@@ -104,13 +104,13 @@
           <tbody>
             {% for value in values %}
               <tr>
-                <td class="w-64 font-mono">
+                <td class="w-32 sm:w-64 font-mono wrap-anywhere">
                   <a class="link link-primary" href="{% url 'core/image-browser' %}?query={{ value.query|urlencode }}">{{ value.value }}</a>
                 </td>
                 <td>
                   <div class="bg-primary h-4 rounded-sm" style="width: {{ value.width|floatformat:1 }}%"></div>
                 </td>
-                <td class="w-24 text-right">{{ value.n|intcomma }}</td>
+                <td class="hidden sm:table-cell w-24 text-right">{{ value.n|intcomma }}</td>
                 <td class="w-16 text-right text-gray-500">{{ value.share }}</td>
               </tr>
             {% endfor %}
@@ -162,7 +162,7 @@
       {% endif %}
 
       <div class="heading-3 mt-8 mb-2">Examples</div>
-      <div class="grid grid-cols-4 gap-2">
+      <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
         {% for image in example_images %}
           <a href="{% url 'core/image-detail' image.isic_id %}" class="block">
             <img src="{{ image.thumbnail_256.url }}" class="w-full aspect-square object-cover rounded-sm" loading="lazy" />
