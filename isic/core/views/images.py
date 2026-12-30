@@ -10,6 +10,7 @@ from django.db.models.query_utils import Q
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 from rest_framework.exceptions import ValidationError as DrfValidationError
 
 from isic.core.api.image import PinnedFirstPagination
@@ -216,6 +217,7 @@ def staff_image_list_export(request: AuthenticatedHttpRequest) -> HttpResponse:
 
 
 @staff_member_required
+@require_POST
 def staff_image_list_metadata_download(request: AuthenticatedHttpRequest):
     generate_staff_image_list_metadata_csv_task.delay_on_commit(request.user.id)
 
