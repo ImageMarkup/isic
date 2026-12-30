@@ -704,7 +704,13 @@ ORDER BY st.total DESC, sd.rank`
           const popup = document.createElement('div');
           popup.className = 'bg-white border border-gray-300 rounded-sm shadow-lg';
           popup.style.cssText = `position:fixed;z-index:9999;padding:2px;left:${rect.left}px;top:${rect.top}px;transform:translateY(-100%);`;
-          popup.innerHTML = `<img src="${this.thumbnailUrl(isicId)}" width="256" height="256" class="rounded-sm" />`;
+          {# isicId comes from a user-written query that can be shared with ?q=, so it must never be parsed as HTML (no innerHTML). #}
+          const img = document.createElement('img');
+          img.src = this.thumbnailUrl(isicId);
+          img.width = 256;
+          img.height = 256;
+          img.className = 'rounded-sm';
+          popup.appendChild(img);
           document.body.appendChild(popup);
           this.activePopup = popup;
         },
