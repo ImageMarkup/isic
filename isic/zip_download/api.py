@@ -77,7 +77,9 @@ def zip_download_url(request):
     return Response(f"{url.scheme}://{url.netloc}" + f"/download?zsid={token}")
 
 
-def _zip_file_listing_generator(qs: QuerySet[Image], auth: dict) -> Generator[dict[str, str]]:
+def _zip_file_listing_generator(
+    qs: QuerySet[Image], auth: dict, scheme: str
+) -> Generator[dict[str, str]]:
     sponsored_storage = storages["sponsored"]
     private_storage = storages["default"]
     licenses: set[str] = set()
@@ -116,18 +118,19 @@ def _zip_file_listing_generator(qs: QuerySet[Image], auth: dict) -> Generator[di
         [reverse("api:zip_download_attribution_file"), "attribution.txt"],
     ]:
         yield {
-            "url": f"http://{domain}{endpoint}?token={auth['token']}",
+            "url": f"{scheme}://{domain}{endpoint}?token={auth['token']}",
             "zipPath": zip_path,
         }
 
     for license_ in sorted(licenses):
+        license_path = reverse("api:zip_download_license_file", args=[license_])
         yield {
-            "url": f"http://{domain}{reverse('api:zip_download_license_file', args=[license_])}",
+            "url": f"{scheme}://{domain}{license_path}",
             "zipPath": f"licenses/{license_}.txt",
         }
 
 
-def _write_file_listing(qs: QuerySet[Image], auth: dict) -> Generator[bytes]:
+def _write_file_listing(qs: QuerySet[Image], auth: dict, scheme: str) -> Generator[bytes]:
     # the response streams after the view returns, so the transaction is opened here instead of
     # around the view
     with transaction.atomic():
@@ -149,7 +152,7 @@ def _write_file_listing(qs: QuerySet[Image], auth: dict) -> Generator[bytes]:
         # yield entries in batches, since responding with many small chunks incurs per-chunk
         # overhead in the WSGI write path and socket writes.
         for file_batch in batched(
-            _zip_file_listing_generator(qs, auth), ZIP_LISTING_BATCH_SIZE, strict=False
+            _zip_file_listing_generator(qs, auth, scheme), ZIP_LISTING_BATCH_SIZE, strict=False
         ):
             entries = [{"url": file["url"], "zipPath": file["zipPath"]} for file in file_batch]
             # the batch is encoded as one list, and its brackets are stripped
@@ -169,7 +172,7 @@ def zip_download_listing(request):
     qs = search.to_queryset(user, Image.objects.all()).order_by()
 
     return StreamingHttpResponse(
-        _write_file_listing(qs, request.auth), content_type="application/json"
+        _write_file_listing(qs, request.auth, request.scheme), content_type="application/json"
     )
 
 
