@@ -7,8 +7,8 @@ from isic.studies.models import Annotation, Markup
 
 @staff_member_required
 def view_mask(request, markup_id):
-    markup = get_object_or_404(Markup.objects.values("mask"), pk=markup_id)
-    return HttpResponseRedirect(markup["mask"].url)
+    markup = get_object_or_404(Markup, pk=markup_id)
+    return HttpResponseRedirect(markup.mask.url)
 
 
 @staff_member_required
