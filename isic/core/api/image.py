@@ -17,6 +17,7 @@ from rest_framework.response import Response
 from sentry_sdk import set_tag
 
 from isic.auth import IsAuthenticated, IsStaff
+from isic.core.cache_keys import CacheKeyPrefix
 from isic.core.models import Image
 from isic.core.pagination import CursorPagination, paginate
 from isic.core.permissions import get_visible_objects
@@ -241,7 +242,7 @@ def image_search_size(request):
 def image_facets(request):
     search = SearchQuerySerializer(data=request.query_params)
     search.is_valid(raise_exception=True)
-    cache_key = f"image_facets:{search.to_cache_key(request.user)}"
+    cache_key = CacheKeyPrefix.IMAGE_FACETS.key(search.to_cache_key(request.user))
     cached_facets = cache.get(cache_key)
 
     set_tag("cached_facets", cached_facets is not None)
