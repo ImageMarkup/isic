@@ -11,10 +11,10 @@
         fields: JSON.parse(document.getElementById('fields').textContent),
         columns: [
           {key: 'name', label: 'Field'},
-          {key: 'type', label: 'Type'},
-          {key: 'kind', label: 'Kind'},
-          {key: 'present', label: 'Images with value', cls: 'text-right'},
-          {key: 'coverage', label: 'Coverage', cls: 'w-1/3'},
+          {key: 'type', label: 'Type', cls: 'hidden md:table-cell'},
+          {key: 'kind', label: 'Kind', cls: 'hidden md:table-cell'},
+          {key: 'present', label: 'Images with value', cls: 'hidden md:table-cell text-right'},
+          {key: 'coverage', label: 'Coverage', cls: 'w-2/5 md:w-1/3'},
         ],
         sortKey: 'name',
         sortDir: 1,
@@ -36,7 +36,7 @@
 {% endblock %}
 
 {% block content %}
-  <div class="flex items-center gap-3">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
     <div class="heading-1">Metadata Fields</div>
     {% if request.user.is_staff %}
       <form method="get" class="ml-auto">
@@ -51,7 +51,7 @@
   <p class="text-gray-600 mb-6">Coverage across {{ total|intcomma }} {% if staff_view %}public and private{% else %}public{% endif %} images.</p>
 
   {{ fields|json_script:"fields" }}
-  <div x-data="fieldTable()">
+  <div x-data="fieldTable()" class="overflow-x-auto">
     <table class="table table-sm">
       <thead>
         <tr>
@@ -66,10 +66,17 @@
       <tbody>
         <template x-for="field in sorted()" :key="field.name">
           <tr>
-            <td><a class="link link-primary font-mono" :href="field.url" x-text="field.name"></a></td>
-            <td><span class="badge badge-ghost" x-text="field.type"></span></td>
-            <td><span class="badge badge-outline" x-text="field.kind"></span></td>
-            <td class="text-right" x-text="field.present.toLocaleString()"></td>
+            <td>
+              <a class="link link-primary font-mono wrap-anywhere" :href="field.url" x-text="field.name"></a>
+              <div class="md:hidden mt-1 flex flex-wrap items-center gap-1 text-xs text-gray-500">
+                <span class="badge badge-ghost badge-sm" x-text="field.type"></span>
+                <span class="badge badge-outline badge-sm" x-text="field.kind"></span>
+                <span x-text="field.present.toLocaleString() + ' images'"></span>
+              </div>
+            </td>
+            <td class="hidden md:table-cell"><span class="badge badge-ghost" x-text="field.type"></span></td>
+            <td class="hidden md:table-cell"><span class="badge badge-outline" x-text="field.kind"></span></td>
+            <td class="hidden md:table-cell text-right" x-text="field.present.toLocaleString()"></td>
             <td>
               <div class="flex items-center gap-2">
                 <progress class="progress progress-primary w-full" :value="field.coverage" max="100"></progress>

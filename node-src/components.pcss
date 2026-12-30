@@ -147,4 +147,38 @@
       }
     }
   }
+
+  .field-stats {
+    @apply stats grid-flow-row grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-base-300 w-full;
+
+    > .stat:nth-child(n) {
+      @apply border-0 border-dashed border-current/10;
+
+      &:not(:last-child) {
+        @apply border-b;
+      }
+
+      @variant sm {
+        @apply border-b-0;
+
+        &:nth-child(odd) {
+          @apply border-e;
+        }
+
+        &:nth-child(-n+2) {
+          @apply border-b;
+        }
+      }
+
+      @variant lg {
+        &:nth-child(-n+2) {
+          @apply border-b-0;
+        }
+
+        &:not(:last-child) {
+          @apply border-e;
+        }
+      }
+    }
+  }
 }
