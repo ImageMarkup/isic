@@ -133,6 +133,27 @@ def test_zip_download_listing_urls(authenticated_client, image_factory, user):
     assert private_file["url"] == expected_private_url
 
 
+@pytest.mark.django_db(transaction=True)
+def test_zip_download_rejects_deactivated_user_token(authenticated_client, user, image_factory):
+    private_image = image_factory(public=False)
+    private_image.accession.cohort.contributor.owners.add(user)
+
+    r = authenticated_client.post(
+        reverse("api:zip_download_url"), {"query": ""}, content_type="application/json"
+    )
+    assert r.status_code == 200, r.json()
+    token = parse_qs(urlparse(r.json()).query)["zsid"][0]
+
+    user.is_active = False
+    user.save()
+
+    r = authenticated_client.get(reverse("api:zip_download_listing"), data={"token": token})
+    assert r.status_code == 404
+
+    r = authenticated_client.get(reverse("api:zip_download_metadata_file"), data={"token": token})
+    assert r.status_code == 404
+
+
 @pytest.mark.django_db
 @pytest.mark.usefixtures("_random_images_with_licenses")
 @pytest.mark.parametrize(
