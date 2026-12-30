@@ -101,37 +101,44 @@ def study_create(request):
         and custom_question_formset.is_valid()
         and official_question_formset.is_valid()
     ):
-        study = create_study(
-            creator=request.user,
-            owners=[request.user],
-            attribution=base_form.cleaned_data["attribution"],
-            name=base_form.cleaned_data["name"],
-            description=base_form.cleaned_data["description"],
-            collection=base_form.cleaned_data["collection"],
-            public=base_form.cleaned_data["public"],
-            zoomable=base_form.cleaned_data["zoomable"],
-        )
+        try:
+            study = create_study(
+                creator=request.user,
+                owners=[request.user],
+                attribution=base_form.cleaned_data["attribution"],
+                name=base_form.cleaned_data["name"],
+                description=base_form.cleaned_data["description"],
+                collection=base_form.cleaned_data["collection"],
+                public=base_form.cleaned_data["public"],
+                zoomable=base_form.cleaned_data["zoomable"],
+            )
+        except ValidationError as e:
+            base_form.add_error(None, e.messages)
+        else:
+            for question in official_question_formset.cleaned_data:
+                study.questions.add(
+                    Question.objects.get(pk=question["question_id"]),
+                    through_defaults={"required": question["required"]},
+                )
 
-        for question in official_question_formset.cleaned_data:
-            study.questions.add(
-                Question.objects.get(pk=question["question_id"]),
-                through_defaults={"required": question["required"]},
+            for custom_question in custom_question_formset.cleaned_data:
+                q = Question.objects.create(
+                    prompt=custom_question["prompt"],
+                    type=custom_question["question_type"],
+                    official=False,
+                )
+                for choice in custom_question["choices"]:
+                    QuestionChoice.objects.create(question=q, text=choice)
+                study.questions.add(q, through_defaults={"required": custom_question["required"]})
+
+            messages.add_message(
+                request, messages.INFO, "Creating study, this may take a few minutes."
+            )
+            populate_study_tasks_task.delay_on_commit(
+                study.pk, base_form.cleaned_data["annotators"]
             )
 
-        for custom_question in custom_question_formset.cleaned_data:
-            q = Question.objects.create(
-                prompt=custom_question["prompt"],
-                type=custom_question["question_type"],
-                official=False,
-            )
-            for choice in custom_question["choices"]:
-                QuestionChoice.objects.create(question=q, text=choice)
-            study.questions.add(q, through_defaults={"required": custom_question["required"]})
-
-        messages.add_message(request, messages.INFO, "Creating study, this may take a few minutes.")
-        populate_study_tasks_task.delay_on_commit(study.pk, base_form.cleaned_data["annotators"])
-
-        return HttpResponseRedirect(reverse("studies/study-detail", args=[study.pk]))
+            return HttpResponseRedirect(reverse("studies/study-detail", args=[study.pk]))
 
     questions = [
         {"id": q.id, "prompt": q.prompt, "choices_for_display": ", ".join(q.choices_for_display())}
@@ -164,7 +171,7 @@ def study_edit(request, pk):
         try:
             update_study(study=study, **form.cleaned_data)
         except ValidationError as e:
-            messages.add_message(request, messages.ERROR, e.message)
+            messages.add_message(request, messages.ERROR, " ".join(e.messages))
         else:
             return HttpResponseRedirect(reverse("studies/study-detail", args=[study.pk]))
 
