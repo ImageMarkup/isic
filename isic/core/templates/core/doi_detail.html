@@ -150,7 +150,7 @@
                       <td>{{ supplemental_file.size|filesizeformat }}</td>
                       <td>{{ supplemental_file.extension|upper }}</td>
                       <td><a href="{{ supplemental_file.blob.url }}" title="{{ supplemental_file.filename }}"
-                             onclick="gtag('event', 'download', {'event_category': 'doi', 'event_label': '{{ supplemental_file.filename }}'});"><button class="btn btn-primary">Download</button></a></td>
+                             onclick="gtag('event', 'download', {'event_category': 'doi', 'event_label': '{{ supplemental_file.filename|escapejs }}'});"><button class="btn btn-primary">Download</button></a></td>
                     </tr>
                   {% endfor %}
                 </tbody>
