@@ -52,6 +52,7 @@ def test_study_responses_csv_number_question(staff_client) -> None:
         ("0", 0),
         ("-5", -5),
         ("-3.14", -3.14),
+        ("100.0", 100),
     ],
 )
 def test_study_task_detail_post_number_question(client, input_value, expected_value):

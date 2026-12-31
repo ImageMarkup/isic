@@ -2,9 +2,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.constraints import UniqueConstraint
 from django.db.models.query_utils import Q
-from django.forms.fields import CharField as FormCharField
-from django.forms.fields import ChoiceField, MultipleChoiceField
-from django.forms.widgets import RadioSelect
+from django.forms.fields import ChoiceField, FloatField, MultipleChoiceField
+from django.forms.widgets import RadioSelect, TextInput
 from django_extensions.db.models import TimeStampedModel
 
 from isic.core.widgets import DiagnosisPicker, MultiselectPicker
@@ -35,7 +34,7 @@ class Question(TimeStampedModel):
     def __str__(self) -> str:
         return self.prompt
 
-    def to_form_field(self, *, required: bool) -> ChoiceField | MultipleChoiceField | FormCharField:
+    def to_form_field(self, *, required: bool) -> ChoiceField | MultipleChoiceField | FloatField:
         if self.type == self.QuestionType.SELECT:
             return ChoiceField(
                 required=required,
@@ -51,10 +50,10 @@ class Question(TimeStampedModel):
                 widget=MultiselectPicker,
             )
         elif self.type == self.QuestionType.NUMBER:
-            # TODO: Use floatfield/intfield
-            return FormCharField(
+            return FloatField(
                 required=required,
                 label=self.prompt,
+                widget=TextInput,
             )
         elif self.type == self.QuestionType.DIAGNOSIS:
             return ChoiceField(
