@@ -69,7 +69,9 @@ class StudyTaskForm(forms.Form):
             # from this user. this makes the recent diagnoses list an append-only list which
             # keeps the same order from question to question.
             self.recent_diagnoses = (
-                Response.objects.filter(
+                Response.objects.none()
+                if not self.user.is_authenticated
+                else Response.objects.filter(
                     question=next(
                         question
                         for question in questions
