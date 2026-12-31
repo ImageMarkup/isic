@@ -12,7 +12,7 @@ ALLOWED_HOSTS = ["testserver"]
 DATABASES["default"]["TEST"] = {"NAME": "test_isic_benchmark"}
 
 # Every request should do its full work.
-CACHES = {"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}}
+CACHES["default"] = {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}
 CACHALOT_ENABLED = False
 
 # A migration creates the indices, so keep them apart from the development indices.
