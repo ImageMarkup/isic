@@ -16,6 +16,7 @@ from isic_metadata import FIELD_REGISTRY
 from isic_metadata.fields import ImageTypeEnum
 import sentry_sdk
 
+from isic.core.cache_keys import CacheKeyPrefix
 from isic.core.models import Image
 from isic.core.models.collection import Collection
 from isic.core.permissions import get_visible_objects
@@ -98,7 +99,9 @@ class InstrumentedTransport(Transport):
 
     @staticmethod
     def _cache_key(method: str, target: str, body: Any) -> str:
-        return "es:" + hashlib.sha256(f"{method}:{target}:{body}".encode()).hexdigest()
+        return CacheKeyPrefix.ELASTICSEARCH.key(
+            hashlib.sha256(f"{method}:{target}:{body}".encode()).hexdigest()
+        )
 
     @override
     def perform_request(

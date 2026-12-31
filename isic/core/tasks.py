@@ -21,6 +21,7 @@ from resonant_utils.storages import expiring_url
 from urllib3.exceptions import ConnectionError as Urllib3ConnectionError
 from urllib3.exceptions import TimeoutError as Urllib3TimeoutError
 
+from isic.core.cache_keys import CacheKeyPrefix
 from isic.core.health import run_all_health_checks
 from isic.core.metadata_summaries import (
     compute_field_list,
@@ -142,8 +143,8 @@ def sync_elasticsearch_indices_task():
     # hasattr is necessary because only the upstream django-redis has
     # the ability to delete patterns.
     if hasattr(cache, "delete_pattern"):
-        cache.delete_pattern("get_facets:*")
-        cache.delete_pattern("es:*")
+        cache.delete_pattern(CacheKeyPrefix.IMAGE_FACETS.pattern)
+        cache.delete_pattern(CacheKeyPrefix.ELASTICSEARCH.pattern)
 
 
 @shared_task(soft_time_limit=1800, time_limit=1810)
