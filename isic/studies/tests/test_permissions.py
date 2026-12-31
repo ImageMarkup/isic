@@ -5,6 +5,7 @@ from pytest_lazy_fixtures import lf
 
 from isic.core.tests.factories import ImageFactory
 from isic.factories import UserFactory
+from isic.studies.models import Annotation
 from isic.studies.tests.factories import (
     AnnotationFactory,
     MarkupFactory,
@@ -350,3 +351,35 @@ def test_study_task_detail_post(client):
     assert response.annotation.annotator == user
     assert response.question == question
     assert response.choice == choice
+
+
+@pytest.mark.django_db
+def test_study_task_detail_only_annotator_can_respond(client, staff_client):
+    question = QuestionFactory.create()
+    study = StudyFactory.create(questions=[question], questions__required=True)
+    study_task = StudyTaskFactory.create(study=study)
+    url = reverse("studies/study-task-detail", args=[study_task.pk])
+    data = {"start_time": timezone.now(), question.pk: question.choices.first().pk}
+
+    client.force_login(study.creator)
+    r = client.get(url)
+    assert r.status_code == 200
+    assert r.context["can_respond"] is False
+    r = client.post(url, data)
+    assert r.status_code == 403
+
+    r = staff_client.get(url)
+    assert r.status_code == 200
+    assert r.context["can_respond"] is False
+    r = staff_client.post(url, data)
+    assert r.status_code == 403
+
+    assert not Annotation.objects.filter(task=study_task).exists()
+
+    client.force_login(study_task.annotator)
+    r = client.get(url)
+    assert r.status_code == 200
+    assert r.context["can_respond"] is True
+    r = client.post(url, data)
+    assert r.status_code == 302
+    assert Annotation.objects.get(task=study_task).annotator == study_task.annotator

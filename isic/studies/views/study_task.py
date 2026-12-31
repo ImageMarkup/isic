@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.models import AnonymousUser, User
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models.expressions import F
 from django.http import HttpRequest
@@ -43,6 +44,9 @@ def study_task_detail(request, pk):
         return maybe_redirect_to_next_study_task(request, study_task.study)
 
     if request.method == "POST":
+        if request.user != study_task.annotator:
+            raise PermissionDenied
+
         form = StudyTaskForm(
             request.POST, questions=questions, study=study_task.study, user=request.user
         )
@@ -98,6 +102,7 @@ def study_task_detail(request, pk):
         "just_completed_task": StudyTask.objects.for_user(request.user).just_completed().last(),
         "tasks_remaining": study_task.study.tasks.pending().for_user(request.user).count(),
         "preview_mode": False,
+        "can_respond": request.user == study_task.annotator,
         "include_metadata": False,
     }
 
@@ -140,6 +145,7 @@ def study_task_detail_preview(request, pk):
             and questions.first().type == Question.QuestionType.DIAGNOSIS,
             "just_completed_task": None,
             "preview_mode": True,
+            "can_respond": False,
             "include_metadata": False,
         },
     )
