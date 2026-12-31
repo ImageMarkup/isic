@@ -40,7 +40,7 @@ def resolve_image_identifier(view_func):
 
         filter_ = (
             Q(pk=image_identifier)
-            if image_identifier.isdigit()
+            if image_identifier.isdecimal()
             else Q(accession__girder_id=image_identifier)
         )
 
