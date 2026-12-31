@@ -65,6 +65,21 @@ def test_core_api_collection_list_permissions(client_, colls, num_visible):
 
 
 @pytest.mark.django_db
+def test_core_api_collection_list_shared_twice_appears_once(
+    authenticated_client, user, user_factory, collection_factory, collection_share_factory
+):
+    collection = collection_factory(public=False)
+    for _ in range(2):
+        collection_share_factory(collection=collection, grantee=user, grantor=user_factory())
+
+    r = authenticated_client.get(reverse("api:collection_list"))
+
+    assert r.status_code == 200, r.json()
+    assert r.json()["count"] == 1
+    assert [result["id"] for result in r.json()["results"]] == [collection.pk]
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize(
     ("client_", "collection", "visible"),
     [
