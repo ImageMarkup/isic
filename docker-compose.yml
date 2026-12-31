@@ -49,7 +49,7 @@ services:
       - rabbitmq:/var/lib/rabbitmq
 
   seaweedfs:
-    image: chrislusf/seaweedfs:4.59
+    image: chrislusf/seaweedfs:4.60
     environment:
       AWS_ACCESS_KEY_ID: seaweedAccessKey
       AWS_SECRET_ACCESS_KEY: seaweedSecretKey
