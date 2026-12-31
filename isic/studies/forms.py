@@ -21,11 +21,15 @@ def parse_user_identifiers(value: str) -> list[int]:
             Q(is_active=True)
             & (
                 Q(profile__hash_id__iexact=email_or_hash_id)
-                | Q(emailaddress__email__iexact=email_or_hash_id)
+                | Q(emailaddress__email__iexact=email_or_hash_id, emailaddress__verified=True)
             )
         ).first()
         if not user:
-            raise ValidationError(f"Can't find any user with the identifier {email_or_hash_id}.")
+            raise ValidationError(
+                f"No active user has the hash ID or verified email address {email_or_hash_id}. "
+                "If they have an account, ask them for the hash ID shown next to their email "
+                "at the top of the site."
+            )
 
         user_pks.add(user.pk)
 

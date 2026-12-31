@@ -1,8 +1,27 @@
+from django.core.exceptions import ValidationError
 from django.urls.base import reverse
 import pytest
 
+from isic.studies.forms import parse_user_identifiers
 from isic.studies.models import Study
 from isic.studies.tests.factories import QuestionFactory
+
+
+@pytest.mark.django_db
+def test_parse_user_identifiers_ignores_unverified_emails(
+    user_factory, email_address_factory, faker
+):
+    invitee = user_factory()
+    attacker = user_factory()
+    email_address_factory(user=attacker, email=invitee.email, verified=False, primary=False)
+
+    assert parse_user_identifiers(invitee.email) == [invitee.pk]
+
+    unclaimed = email_address_factory(
+        user=attacker, email=faker.email(), verified=False, primary=False
+    )
+    with pytest.raises(ValidationError, match="hash ID"):
+        parse_user_identifiers(unclaimed.email)
 
 
 @pytest.mark.django_db
