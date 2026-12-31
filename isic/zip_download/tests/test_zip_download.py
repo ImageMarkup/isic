@@ -87,11 +87,18 @@ def test_zip_download_listing(authenticated_client):
     r = authenticated_client.get(
         reverse("api:zip_download_listing"),
         data={"token": token[0], "limit": 1},
+        secure=True,
     )
     output = json.loads(b"".join(r.streaming_content))
     assert r.status_code == 200, output
     # 6 = 2 images + 1 metadata + 1 attribution + 2 licenses
     assert len(output["files"]) == 6
+    # the callbacks for the generated files carry the token, so they use the request's scheme
+    assert all(
+        file["url"].startswith("https://")
+        for file in output["files"]
+        if file["zipPath"] in ("metadata.csv", "attribution.txt")
+    )
 
 
 @pytest.mark.django_db(transaction=True)
