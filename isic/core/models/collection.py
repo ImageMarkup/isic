@@ -204,6 +204,7 @@ class CollectionPermissions:
     ]
     filters = {
         "view_collection": "view_collection_list",
+        "edit_collection": "edit_collection_list",
         "create_doi": "create_doi_list",
     }
 
