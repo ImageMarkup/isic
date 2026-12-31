@@ -21,6 +21,9 @@ def doi_storage():
     return storages["sponsored"]
 
 
+_SCRIPT_SAFE_JSON_ESCAPES = str.maketrans({"<": "\\u003C", ">": "\\u003E", "&": "\\u0026"})
+
+
 def _generate_random_doi_id():
     # pad DOI with leading zeros so all DOIs are prefix/6 digits
     return f"{settings.ISIC_DATACITE_DOI_PREFIX}/{random.randint(10_000, 999_999):06}"  # noqa: S311
@@ -60,7 +63,10 @@ class AbstractDoi(TimeStampedModel):
         return reverse("core/doi-detail", kwargs={"slug": self.slug})
 
     def get_schema_org_dataset_json(self):
-        return json.dumps(self.schema_org_dataset)
+        # rendered inside a <script> element, where "</script>" in a value would end the element.
+        # these are the escapes django's json_script applies, but json_script can't be used here
+        # because it always emits type="application/json" and this element is application/ld+json.
+        return json.dumps(self.schema_org_dataset).translate(_SCRIPT_SAFE_JSON_ESCAPES)
 
 
 class Doi(AbstractDoi):
