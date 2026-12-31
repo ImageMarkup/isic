@@ -108,7 +108,11 @@ def _zip_file_listing_generator(qs: QuerySet[Image], auth: dict) -> Generator[di
             "zipPath": f"{isic_id}.{extension if dot and stem else ''}",
         }
 
-    logger.info("Listed %d images for zip download: %s", file_count, json.dumps(auth))
+    logger.info(
+        "Listed %d images for zip download: %s",
+        file_count,
+        json.dumps({**auth, "token": f"...{auth['token'][-8:]}"}),
+    )
 
     domain = Site.objects.get_current().domain
     for endpoint, zip_path in [
