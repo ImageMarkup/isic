@@ -122,3 +122,15 @@ def test_api_image_similar_images_without_embedding(authenticated_client, image_
     r = authenticated_client.get(url)
     assert r.status_code == 200
     assert r.json() == []
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "url_name", ["api:image_search", "api:image_search_size", "api:image_facets"]
+)
+def test_api_image_search_rejects_deeply_nested_query(client, url_name):
+    query = "(" * 5_000 + "age_approx:50" + ")" * 5_000
+
+    r = client.get(reverse(url_name), {"query": query})
+
+    assert r.status_code == 400

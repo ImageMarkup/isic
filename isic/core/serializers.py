@@ -59,7 +59,7 @@ class SearchQuerySerializer(serializers.Serializer):
             value = value.strip()
             try:
                 parse_query(django_parser, value)
-            except ParseException as e:
+            except (ParseException, RecursionError) as e:
                 # this propagates out of validation rather than becoming a validation error, so
                 # it reaches the exception handler and becomes a 400 rather than a 422.
                 raise SearchQueryParseError from e
