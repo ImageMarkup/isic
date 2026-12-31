@@ -5,6 +5,7 @@ from django.db.models import Count, Exists, OuterRef
 from django.db.models.expressions import F
 from django.db.models.query import QuerySet
 from django.http import HttpRequest
+from django.utils.html import format_html
 from resonant_utils.admin import ReadonlyTabularInline
 
 from isic.core.admin import StaffReadonlyAdmin
@@ -66,6 +67,8 @@ class AnnotationInline(ReadonlyTabularInline):
 @admin.register(Markup)
 class MarkupAdmin(StaffReadonlyAdmin):
     list_display = ["annotation", "feature", "present"]
+    autocomplete_fields = ["annotation"]
+    readonly_fields = ["mask_preview"]
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[Any]:
         return (
@@ -75,6 +78,12 @@ class MarkupAdmin(StaffReadonlyAdmin):
                 "feature", "annotation__image", "annotation__study", "annotation__annotator"
             )
         )
+
+    @admin.display()
+    def mask_preview(self, obj) -> str:
+        if obj.mask:
+            return format_html('<img src="{}" width="512" />', obj.mask.url)
+        return ""
 
 
 @admin.register(QuestionChoice)

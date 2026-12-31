@@ -1,4 +1,5 @@
 from django.db import models
+from django.urls import reverse
 from django_extensions.db.models import TimeStampedModel
 from s3_file_field.fields import S3FileField
 
@@ -19,3 +20,6 @@ class Markup(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.feature} ({'present' if self.present else 'absent'})"
+
+    def get_absolute_url(self) -> str:
+        return reverse("studies/view-mask", args=[self.pk])
