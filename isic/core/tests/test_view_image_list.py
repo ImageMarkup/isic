@@ -25,7 +25,7 @@ def test_image_list_metadata_download_view(mocker, staff_client, mailoutbox, use
     )
 
     spy = mocker.spy(isic.core.tasks, "expiring_url")
-    r = staff_client.get(reverse("core/image-list-metadata-download"), follow=True)
+    r = staff_client.post(reverse("core/image-list-metadata-download"), follow=True)
     assert r.status_code == 200
 
     assert len(mailoutbox) == 1

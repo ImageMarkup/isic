@@ -2,6 +2,9 @@
 
 {% block content %}
 
-  <a href="{% url 'core/image-list-metadata-download' %}">Download all image metadata</a>
+  <form method="post" action="{% url 'core/image-list-metadata-download' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary">Download all image metadata</button>
+  </form>
 
 {% endblock %}
