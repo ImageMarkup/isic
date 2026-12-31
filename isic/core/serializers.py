@@ -88,7 +88,11 @@ class SearchQuerySerializer(serializers.Serializer):
     @classmethod
     def from_token_representation(cls, token) -> tuple[User | AnonymousUser, SearchQuerySerializer]:
         user = token.get("user")
-        user = get_object_or_404(User, pk=user) if user else AnonymousUser()
+        user = (
+            get_object_or_404(User.objects.filter(is_active=True), pk=user)
+            if user
+            else AnonymousUser()
+        )
         serializer = cls(data={"query": token["query"], "collections": token["collections"]})
         serializer.is_valid(raise_exception=True)
         return user, serializer
