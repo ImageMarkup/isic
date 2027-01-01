@@ -20,7 +20,7 @@ services:
       - postgres:/var/lib/postgresql
 
   elasticsearch:
-    image: elasticsearch:9.5.8
+    image: elasticsearch:9.6.0
     environment:
       ES_JAVA_OPTS: "-Xms250m -Xmx750m"
       discovery.type: single-node
@@ -37,7 +37,7 @@ services:
       - elasticsearch:/usr/share/elasticsearch/data
 
   rabbitmq:
-    image: rabbitmq:4.4.1-management-alpine
+    image: rabbitmq:4.4.2-management-alpine
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "ping"]
       start_period: 30s
