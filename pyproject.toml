@@ -84,13 +84,13 @@ dev = [
   # The "dev" dependency group is installed by default,
   # so use this to install "development" extras by default too
   "isic[development]",
-  "tox==4.69.1",
-  "tox-uv==1.39.3",
+  "tox==4.71.1",
+  "tox-uv==1.40.1",
 ]
 lint = [
   "djhtml==3.0.11",
-  "ruff==0.17.7",
-  "semgrep==1.189.0"
+  "ruff==0.17.8",
+  "semgrep==1.190.0"
 ]
 type = [
   "mypy==2.4.1",
@@ -101,7 +101,7 @@ type = [
 ]
 test = [
   "factory-boy==3.3.3",
-  "hypothesis==6.175.0",
+  "hypothesis==6.179.0",
   "pytest==8.4.2",
   "pytest-cov==7.1.0",
   "pytest-django==4.14.0",
